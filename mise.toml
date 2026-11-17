@@ -1,12 +1,11 @@
 [settings]
 lockfile = true
 minimum_release_age = "7d"
-npm.package_manager = "pnpm"
 
 [tools]
-node = "26.13.0"
-pnpm = "12.17.0"
-hk = "2.11.0"
+node = "26.13.1"
+pnpm = "12.19.0"
+hk = "2.12.0"
 actionlint = "1.7.12"
 
 "npm:agent-browser" = "0.41.1"
