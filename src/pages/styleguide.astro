@@ -24,7 +24,6 @@ import Label from "@/components/ui/primitives/Label.astro";
 import Link from "@/components/ui/primitives/Link.astro";
 import MarkerHighlight from "@/components/ui/primitives/MarkerHighlight.astro";
 import Pattern from "@/components/ui/primitives/Pattern.astro";
-import RegistrationMarks from "@/components/ui/primitives/RegistrationMarks.astro";
 import RevisionCloud from "@/components/ui/primitives/RevisionCloud.astro";
 import RulerDivider from "@/components/ui/primitives/RulerDivider.astro";
 import Separator from "@/components/ui/primitives/Separator.astro";
@@ -347,7 +346,7 @@ const themes = accents().map((accent) => ({
       </div>
 
       <h3 class="mt-12">Pocket anatomy</h3>
-      <div class="mt-6 grid gap-6 md:grid-cols-3">
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
         <div class="pocket p-6">
           <h4>V2 - machined pocket</h4>
           <p class="mt-2 text-small">
@@ -360,14 +359,6 @@ const themes = accents().map((accent) => ({
           <p class="mt-2 text-small">
             Hover or focus this card: the border warms to 60% primary and the floor lifts a visible
             step. No translate, no glow, no shadow change.
-          </p>
-        </div>
-        <div class="relative pocket pocket-feature p-6">
-          <RegistrationMarks />
-          <h4>V2+V3 - drawing pocket</h4>
-          <p class="mt-2 text-small">
-            Feature moments only, ≥ md screens: the engineering grid renders inside the pocket
-            floor. Registration marks are on this one card.
           </p>
         </div>
       </div>
@@ -400,8 +391,8 @@ const themes = accents().map((accent) => ({
               border warms to 60% primary.
             </p>
           </div>
-          <div class="pocket pocket-feature p-6">
-            <h4>Plate - feature</h4>
+          <div class="pocket p-6">
+            <h4>Plate - muted caption</h4>
             <p class="mt-2 text-small text-muted">A caption in muted, on a plate over the band.</p>
           </div>
         </div>
@@ -758,7 +749,7 @@ const themes = accents().map((accent) => ({
       </div>
 
       <h3 class="mt-12">Card</h3>
-      <div class="mt-6 grid gap-6 md:grid-cols-3">
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle rule>Standard pocket</CardTitle>
@@ -781,12 +772,6 @@ const themes = accents().map((accent) => ({
             <CardDescription>
               Hover or focus: the border warms, the floor lifts a visible step, nothing moves.
             </CardDescription>
-          </CardHeader>
-        </Card>
-        <Card feature>
-          <CardHeader>
-            <CardTitle>Feature</CardTitle>
-            <CardDescription> Grid floor inside the pocket, on md and up only. </CardDescription>
           </CardHeader>
         </Card>
       </div>
@@ -936,7 +921,7 @@ const themes = accents().map((accent) => ({
                   type="text"
                 />
               </div>
-              <Card feature interactive>
+              <Card interactive>
                 <CardHeader>
                   <CardTitle rule>Themed pocket</CardTitle>
                   <CardDescription>

@@ -3,10 +3,6 @@ import FirstMarked from "@/components/ui/FirstMarked.astro";
 import Card from "@/components/ui/primitives/Card.astro";
 import { cn } from "@/lib/cn";
 
-/**
- * Each cell draws its own engineering grid rather than the pocket drawing one across all of them,
- * so every divider falls on a grid line and each cell shows whole squares.
- */
 interface Stat {
   /** Short: it sets at display size. */
   value: string;
@@ -35,7 +31,7 @@ const row =
 <Card class={cn("overflow-hidden", className)}>
   <dl class={cn("grid divide-y divide-border", row)}>
     {stats.map((stat) => (
-      <div class="p-6 md:engineering-grid md:bg-origin-border md:bg-repeat-round">
+      <div class="p-6">
         <dt class="sr-only">
           <FirstMarked text={stat.label} />
         </dt>

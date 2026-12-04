@@ -17,11 +17,9 @@ const hours = "hours" in facts ? facts.hours : undefined;
 <FeatureCard
   badge={`Ages ${facts.ages}`}
   cta={`Explore ${facts.name}`}
-  feature
   href={facts.href}
   image={photo.image}
   imageAlt={photo.alt}
-  imageCaption={photo.caption}
 >
   <Fragment slot="title">
     <ProgramName program={program} />

@@ -169,7 +169,7 @@ const roles = [
       {season.map((step) => (
         <li class="border-t-2 border-primary pt-5">
           <p class="spec-label text-primary-bright">{step.when}</p>
-          <h3 class="mt-2 text-h4">{step.title}</h3>
+          <h3 class="mt-2 font-sans text-h4">{step.title}</h3>
           <p class="mt-2">{step.body}</p>
         </li>
       ))}
@@ -244,7 +244,7 @@ const roles = [
     <Fragment slot="title">Competitions and awards</Fragment>
     <Fragment slot="intro">{programs.frc.competitions}</Fragment>
 
-    <h3 class="text-h4">
+    <h3 class="font-sans text-h4">
       {awards} awards in {seasonTotal} seasons
     </h3>
     <ol class="mt-6 grid gap-x-10 border-t border-border md:grid-cols-2 lg:grid-cols-3">

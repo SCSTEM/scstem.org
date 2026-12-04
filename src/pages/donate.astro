@@ -54,14 +54,18 @@ const mailingAddress = [
       <FeatureCard icon="email">
         <Fragment slot="title">By mail</Fragment>
         <p>Mail a check to our workspace, or give it to us at a community event.</p>
-        <p class="mt-4 font-semibold text-foreground">Make checks payable to:</p>
-        <p class="font-mono text-body">{site.name}</p>
-        <p class="mt-4 font-semibold text-foreground">Mailing address:</p>
-        <address class="font-mono text-body not-italic">
-          {mailingAddress.map((line) => (
-            <span class="block">{line}</span>
-          ))}
-        </address>
+        <dl class="mt-4">
+          <dt class="spec-label text-muted">Make checks payable to</dt>
+          <dd class="text-body">{site.name}</dd>
+          <dt class="mt-3 spec-label text-muted">Mailing address</dt>
+          <dd>
+            <address class="font-mono text-body not-italic">
+              {mailingAddress.map((line) => (
+                <span class="block">{line}</span>
+              ))}
+            </address>
+          </dd>
+        </dl>
       </FeatureCard>
 
       <FeatureCard icon="partnership">
@@ -99,7 +103,7 @@ const mailingAddress = [
         </p>
       </FeatureCard>
 
-      <FeatureCard cta="Explore sponsorship" href={nav.sponsors.href} icon="document">
+      <FeatureCard cta="Explore sponsorship" href={nav.sponsors.href} icon="enterprise">
         <Fragment slot="title">Corporate sponsorship</Fragment>
         Choose from {SPONSOR_LEVELS.length} sponsorship levels to help support a season. Our
         sponsors page introduces our partners and links to the packet with recognition details.

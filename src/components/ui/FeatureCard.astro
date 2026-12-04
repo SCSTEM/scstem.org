@@ -8,7 +8,6 @@ import CardContent from "@/components/ui/primitives/CardContent.astro";
 import CardFooter from "@/components/ui/primitives/CardFooter.astro";
 import CardHeader from "@/components/ui/primitives/CardHeader.astro";
 import CardTitle from "@/components/ui/primitives/CardTitle.astro";
-import FigureTag from "@/components/ui/primitives/FigureTag.astro";
 import Icon from "@/components/ui/primitives/Icon.astro";
 import ZoomImage from "@/components/ui/ZoomImage.astro";
 import { cn } from "@/lib/cn";
@@ -23,27 +22,14 @@ interface Props {
   icon?: string;
   image?: ImageMetadata;
   imageAlt?: string;
-  imageCaption?: string;
   badge?: string;
   href?: string;
   /** The footer link's text and accessible name; make it specific. */
   cta?: string;
-  /** Feature moments only; dense grids stay plain. */
-  feature?: boolean;
   class?: string;
 }
 
-const {
-  icon,
-  image,
-  imageAlt,
-  imageCaption,
-  badge,
-  href,
-  cta = "Learn more",
-  feature = false,
-  class: className,
-} = Astro.props;
+const { icon, image, imageAlt, badge, href, cta = "Learn more", class: className } = Astro.props;
 
 if (image !== undefined && imageAlt === undefined) {
   throw new Error("FeatureCard: an `image` needs an `imageAlt`.");
@@ -61,11 +47,10 @@ const plateIcon = image === undefined ? icon : undefined;
 <Card
   as="article"
   class={cn("relative flex flex-col", href !== undefined && "group", className)}
-  feature={feature}
   interactive={href !== undefined}
 >
   {image !== undefined && (
-    <div class="relative m-4 mb-0">
+    <div class="m-4 mb-0">
       <ZoomImage
         alt={imageAlt ?? ""}
         class="aspect-16/10 w-full rounded-md object-cover"
@@ -75,7 +60,6 @@ const plateIcon = image === undefined ? icon : undefined;
         widths={[400, 672, 768, 900]}
         zoom={href === undefined}
       />
-      <FigureTag caption={imageCaption} class="right-2 bottom-2 md:right-3 md:bottom-3" />
     </div>
   )}
 

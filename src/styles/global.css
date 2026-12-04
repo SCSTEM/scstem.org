@@ -107,6 +107,7 @@
     font-size: var(--sc2-text-copy);
     line-height: var(--sc2-leading-relaxed);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   main {
@@ -215,8 +216,7 @@
 }
 
 @utility pocket {
-  /* An overlay on the fill, so hover changes only the fill. A feature pocket layers its grid
-     above it through `--pocket-grid`, so neither utility overrides the other. */
+  /* An overlay on the fill, so hover changes only the fill. */
   --pocket-floor: linear-gradient(
     to bottom,
     var(--sc2-pocket-shade),
@@ -225,17 +225,10 @@
   );
 
   background-color: var(--sc2-card);
-  background-image: var(--pocket-grid, none), var(--pocket-floor);
-  background-size: var(--pocket-grid-size, auto), auto;
+  background-image: var(--pocket-floor);
   border: 1px solid var(--sc2-pocket-border);
   border-radius: var(--sc2-radius-lg);
   box-shadow: var(--sc2-shadow-pocket);
-
-  /* Crop-marked pockets are cut square: a radius inside the crossing reads as a bulging
-     squircle edge. */
-  &:has(> [data-registration-marks]) {
-    border-radius: 0;
-  }
 }
 
 @utility pocket-interactive {
@@ -380,7 +373,7 @@
     display: block;
     position: absolute;
     inset-block: 1.5rem;
-    inset-inline: calc((100% - var(--container-6xl)) / 2 - 0.5rem);
+    inset-inline: calc((100% - var(--container-5xl)) / 2 - 0.5rem);
     z-index: -1;
     pointer-events: none;
     border: 1px solid var(--frame-line);
@@ -394,27 +387,6 @@
   @apply drafting-grid;
 
   mask-image: linear-gradient(to right, black, black 35%, transparent 70%);
-}
-
-@utility pocket-feature {
-  @media (width >= theme(--breakpoint-md)) {
-    --grid-line: color-mix(in srgb, var(--sc2-foreground) 5%, transparent);
-    --pocket-grid:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    --pocket-grid-size: 26px 26px, 26px 26px;
-
-    /* `round` stretches each cell by under a pixel so a whole number fits the pocket, and the
-       border-box origin tucks the first line under the opaque border: every pocket shows whole
-       cells, edge to edge, instead of a partial row and column at its right and bottom. */
-    background-origin: border-box;
-    background-repeat: round;
-
-    @supports not (color: color-mix(in srgb, red, red)) {
-      --pocket-grid: none;
-      --pocket-grid-size: auto;
-    }
-  }
 }
 
 /* Shallow arcs tiled along each edge of a pseudo-element 15px out from the content, so the
@@ -879,11 +851,11 @@
 
 @utility container-page {
   margin-inline: auto;
-  max-width: var(--container-6xl);
+  max-width: var(--container-5xl);
   padding-inline: 1rem;
 
   @media (width >= theme(--breakpoint-md)) {
-    padding-inline: 1.5rem;
+    padding-inline: 2rem;
   }
 }
 
