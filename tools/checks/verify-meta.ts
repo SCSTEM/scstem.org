@@ -108,7 +108,7 @@ const JsonLd = z.discriminatedUnion("@type", [
       )
       .min(1)
       .refine((items) => items.every((item, index) => item.position === index + 1), {
-        message: "Breadcrumb positions must be sequential, starting at 1",
+        error: "Breadcrumb positions must be sequential, starting at 1",
       }),
   }),
   z
@@ -130,7 +130,7 @@ const JsonLd = z.discriminatedUnion("@type", [
       (event) =>
         event.endDate === undefined || Date.parse(event.endDate) > Date.parse(event.startDate),
       {
-        message: "Event endDate must follow startDate",
+        error: "Event endDate must follow startDate",
       },
     ),
   z.looseObject({

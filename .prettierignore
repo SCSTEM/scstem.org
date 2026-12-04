@@ -2,4 +2,5 @@ dist/
 .astro/
 .lighthouseci/
 pnpm-lock.yaml
+.mise/locks/
 .claude/settings.local.json

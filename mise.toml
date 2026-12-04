@@ -4,11 +4,11 @@ minimum_release_age = "7d"
 
 [tools]
 node = "26.13.1"
-pnpm = "12.19.0"
-hk = "2.12.0"
+pnpm = "12.24.0"
+hk = "2.14.0"
 actionlint = "1.7.12"
 
-"npm:agent-browser" = "0.41.1"
+"npm:agent-browser" = "0.45.0"
 
 # Installs the pre-commit hook; CI does not commit.
 [hooks]

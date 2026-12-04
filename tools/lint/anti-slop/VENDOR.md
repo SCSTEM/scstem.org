@@ -37,6 +37,10 @@ oxlint's. Everything else is a compat-layer concern and stays out of `rules/` an
 5. `V8IntrinsicExpression` does not exist in typescript-estree: the `callee.type` early return in
    `no-module-mocking`, `no-reflect-apply`, `no-reflect-get` tests only `"Super"`.
 6. `unsafeMembers[0] ?? null` in `shared/dictionary-types.ts` (`noUncheckedIndexedAccess`).
+7. `RestElement.argument` is `DestructuringPattern` in typescript-estree, which includes
+   `TSAsExpression` (whose `typeAnnotation` is `TypeNode`, not `TSTypeAnnotation`):
+   `parameterAnnotation` in `no-object-parameters.ts` and `no-unknown-parameters.ts` narrows to
+   `Identifier | ArrayPattern | ObjectPattern` before reading `parameter.typeAnnotation`.
 
 ## Updating
 

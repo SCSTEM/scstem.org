@@ -30,11 +30,10 @@ export type Function =
 export type IdentifierReference = TSESTree.Identifier;
 export type Node = ParenthesizedExpression | TSESTree.Node | TSParenthesizedType;
 /**
- * typescript-estree types a `RestElement` argument as any destructuring target, member
- * expressions included; one cannot appear in a parameter list and carries no annotation.
+ * typescript-estree types a `RestElement` argument as any destructuring target (member expressions
+ * and type assertions included); those cannot appear in a parameter list.
  */
-export type ParamPattern =
-  TSESTree.Parameter | (TSESTree.MemberExpression & { typeAnnotation?: undefined });
+export type ParamPattern = TSESTree.Parameter | TSESTree.DestructuringPattern;
 export type Program = TSESTree.Program;
 export type PropertyKey = TSESTree.PrivateIdentifier | TSESTree.PropertyName;
 export type Statement = TSESTree.Statement;

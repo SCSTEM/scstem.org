@@ -21,7 +21,14 @@ function parameterAnnotation(parameter: Parameter): ESTree.TSTypeAnnotation | nu
   if (parameter.type === "AssignmentPattern") {
     return parameter.typeAnnotation ?? parameter.left.typeAnnotation;
   }
-  return parameter.typeAnnotation;
+  if (
+    parameter.type === "Identifier" ||
+    parameter.type === "ArrayPattern" ||
+    parameter.type === "ObjectPattern"
+  ) {
+    return parameter.typeAnnotation;
+  }
+  return undefined;
 }
 
 function parameterName(parameter: Parameter, sourceText: string): string {
