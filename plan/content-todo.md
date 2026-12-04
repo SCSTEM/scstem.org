@@ -30,12 +30,11 @@ Each season file lists the game, events, best result, and awards, checked agains
 
 ### FLL (`src/data/site.ts`, `programs.fll`; `src/pages/programs/fll/index.astro`)
 
-- [ ] Number of teams this season, and students per team.
-- [ ] Meeting days, times, and season months.
-- [ ] Tournaments the teams attend, and roughly when.
-- [ ] The new FLL age range (it's changing); then update `programs.fll.ages`.
-- [ ] When the FLL ages change, also update the answer in `src/content/faq/what-age-to-join.md`,
-      which states them in prose.
+- [x] Number of teams this season, and students per team (3 Challenge teams, 6–7 per team, max 8).
+- [x] Meeting days, times, and season months (August–January, typically 1 weeknight/week, adding 1–2 evenings + Saturday before tournaments; advancing teams may run through June).
+- [x] Tournaments the teams attend, and roughly when (regional in January; states/invitationals/Worlds later).
+- [x] The new FLL age range (ages 9–14 this year; grades 3–8 next season); updated `programs.fll.ages`.
+- [x] Updated `src/content/faq/what-age-to-join.md` with the 9–14 range and grades 3–8 note.
 
 ### Proof
 
