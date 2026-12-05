@@ -20,6 +20,15 @@ import { awardCount, eventParts, getSeasons } from "@/lib/seasons";
 const seasons = await getSeasons();
 const latestYear = seasons[0]?.data.year ?? programs.frc.since;
 
+/**
+ * Game logos range from wide wordmarks to tall badges, so each is sized to the same area rather
+ * than the same box, capped at the rail's width.
+ */
+const LOGO_AREA_REM2 = 84;
+const LOGO_MAX_WIDTH_REM = 12;
+const logoWidth = ({ width, height }: { width: number; height: number }): string =>
+  `${Math.min(LOGO_MAX_WIDTH_REM, Math.sqrt((LOGO_AREA_REM2 * width) / height)).toFixed(2)}rem`;
+
 const rendered = await Promise.all(
   seasons.map(async (entry) => {
     const { image, imageAlt } = entry.data;
@@ -66,33 +75,34 @@ const rendered = await Promise.all(
   <Section atmosphere="pool" srTitle="Seasons, newest first">
     <ol class="divide-y divide-border">
       {rendered.map(({ Content, data, hasBody, heading, label, photo }, index) => (
-        <li class="grid gap-x-12 gap-y-6 py-10 first:pt-0 md:py-12 lg:grid-cols-[15rem_minmax(0,40rem)]">
+        <li class="grid gap-x-12 gap-y-6 py-10 first:pt-0 md:py-12 lg:grid-cols-[17rem_minmax(0,40rem)]">
           <div class="flex items-start justify-between gap-6 lg:sticky lg:top-24 lg:flex-col lg:justify-start lg:self-start">
             <div>
               {heading !== label && (
-                <p class="font-mono text-h3 font-semibold text-primary-bright tabular-nums">
+                <p class="font-mono text-h1 leading-none font-semibold text-primary-bright tabular-nums">
                   {label}
                 </p>
               )}
               <h3
                 class:list={[
                   heading === label
-                    ? "font-mono text-h3 font-semibold text-primary-bright tabular-nums"
-                    : "mt-1 text-h3 text-balance",
+                    ? "font-mono text-h1 leading-none font-semibold text-primary-bright tabular-nums"
+                    : "mt-3 text-h2 text-balance",
                 ]}
               >
                 {heading}
               </h3>
-              {data.game !== undefined && (
-                <p class="mt-1 text-small text-muted">
+              {data.game !== undefined && data.gameLogo === undefined && (
+                <p class="mt-2 text-muted">
                   <FirstMarked text={data.game} />
                 </p>
               )}
             </div>
             {data.gameLogo !== undefined && (
               <Image
-                alt=""
-                class="h-auto max-h-20 w-auto max-w-32 shrink-0 object-contain lg:mt-5 lg:max-h-36 lg:max-w-48"
+                alt={data.game ?? ""}
+                class="h-auto w-[calc(var(--logo-width)*0.6)] shrink-0 lg:mt-7 lg:w-(--logo-width)"
+                style={`--logo-width: ${logoWidth(data.gameLogo)}`}
                 height={256}
                 loading="lazy"
                 src={data.gameLogo}
