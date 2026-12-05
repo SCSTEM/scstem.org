@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 
-import workspace from "@/assets/sc2/workspace.webp";
+import cadClassroom from "@/assets/fll/cad-classroom.webp";
 import CtaBanner from "@/components/ui/CtaBanner.astro";
 import FeatureCard from "@/components/ui/FeatureCard.astro";
 import FeatureGrid from "@/components/ui/FeatureGrid.astro";
@@ -162,10 +162,11 @@ const trackRecord = [
     </Fragment>
 
     <MeetingDetails
-      alt="Inside the downtown Chambersburg workspace: a mentor draws on a large touchscreen while students sit on a table and watch, with past robots on a shelf and team banners on the walls"
-      caption="The downtown Chambersburg workspace"
+      alt="Students at long tables work on 3D designs in computer-aided design software on laptops, two sharing one screen in the foreground"
+      caption="Design work in the classroom"
+      focus="object-[25%_50%]"
       facts={logistics}
-      photo={workspace}
+      photo={cadClassroom}
     />
 
     <SectionAction align="end" href={nav.calendar.href} prompt="Need upcoming dates?" slot="action">

@@ -5,6 +5,7 @@ import Callout from "@/components/ui/primitives/Callout.astro";
 import Card from "@/components/ui/primitives/Card.astro";
 import Link from "@/components/ui/primitives/Link.astro";
 import ZoomImage from "@/components/ui/ZoomImage.astro";
+import { cn } from "@/lib/cn";
 
 interface Fact {
   term: string;
@@ -17,9 +18,11 @@ interface Props {
   photo: ImageMetadata;
   alt: string;
   caption: string;
+  /** An `object-position` class choosing which part of the photo survives the crop. */
+  focus?: string;
 }
 
-const { facts, photo, alt, caption } = Astro.props;
+const { facts, photo, alt, caption, focus = "object-[55%_60%]" } = Astro.props;
 ---
 
 <div class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-y-3">
@@ -45,7 +48,7 @@ const { facts, photo, alt, caption } = Astro.props;
       <div aria-hidden="true" class="aspect-4/3" />
       <ZoomImage
         alt={alt}
-        class="absolute inset-0 size-full object-cover object-[55%_60%]"
+        class={cn("absolute inset-0 size-full object-cover", focus)}
         sizes="(min-width: 64rem) 34rem, 92vw"
         src={photo}
         width={1120}
