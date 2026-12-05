@@ -38,18 +38,6 @@ const rendered = await Promise.all(
     };
   }),
 );
-
-/**
- * Features alternate sides counting only photographed seasons; a run of compact rows ends in one
- * rule.
- */
-const entries = rendered.map((entry, index) => ({
-  ...entry,
-  flip: rendered.slice(0, index).filter((earlier) => earlier.photo !== undefined).length % 2 === 1,
-  endsRun:
-    entry.photo === undefined &&
-    (index === rendered.length - 1 || rendered[index + 1]?.photo !== undefined),
-}));
 ---
 
 <ProgramLayout
@@ -76,129 +64,105 @@ const entries = rendered.map((entry, index) => ({
   </Hero>
 
   <Section atmosphere="pool" srTitle="Seasons, newest first">
-    <ol>
-      {entries.map(({ Content, data, endsRun, flip, hasBody, heading, label, photo }, index) => (
-        <li
-          class:list={[
-            "grid",
-            photo === undefined
-              ? "gap-x-8 gap-y-3 border-t border-border py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-              : [
-                  "items-start gap-8 py-10 md:py-14 lg:gap-12",
-                  flip
-                    ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-                    : "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
-                ],
-            endsRun && "border-b",
-          ]}
-        >
-          {photo !== undefined && (
-            <div class:list={[flip && "lg:col-start-2 lg:row-start-1"]}>
-              <RobotFigure
-                caption={heading === label ? label : `${heading}, ${label}`}
-                image={photo.image}
-                imageAlt={photo.imageAlt}
-                loading={index === 0 ? "eager" : "lazy"}
-                logo={data.logo}
-                span="half"
+    <ol class="divide-y divide-border">
+      {rendered.map(({ Content, data, hasBody, heading, label, photo }, index) => (
+        <li class="grid gap-x-12 gap-y-6 py-10 first:pt-0 md:py-12 lg:grid-cols-[15rem_minmax(0,40rem)]">
+          <div class="flex items-start justify-between gap-6 lg:sticky lg:top-24 lg:flex-col lg:justify-start lg:self-start">
+            <div>
+              {heading !== label && (
+                <p class="font-mono text-h3 font-semibold text-primary-bright tabular-nums">
+                  {label}
+                </p>
+              )}
+              <h3
+                class:list={[
+                  heading === label
+                    ? "font-mono text-h3 font-semibold text-primary-bright tabular-nums"
+                    : "mt-1 text-h3 text-balance",
+                ]}
+              >
+                {heading}
+              </h3>
+              {data.game !== undefined && (
+                <p class="mt-1 text-small text-muted">
+                  <FirstMarked text={data.game} />
+                </p>
+              )}
+            </div>
+            {data.gameLogo !== undefined && (
+              <Image
+                alt=""
+                class="h-auto max-h-20 w-auto max-w-32 shrink-0 object-contain lg:mt-5 lg:max-h-36 lg:max-w-48"
+                height={256}
+                loading="lazy"
+                src={data.gameLogo}
               />
-            </div>
-          )}
-
-          <div
-            class:list={[
-              photo === undefined ? "contents" : "lg:self-center",
-              flip && "lg:col-start-1 lg:row-start-1",
-            ]}
-          >
-            <div class="flex items-start justify-between gap-6">
-              <div>
-                {heading !== label && <p class="spec-label text-primary-bright">{label}</p>}
-                <h3
-                  class:list={[
-                    photo === undefined ? "text-h3" : "text-h2",
-                    heading !== label && "mt-2",
-                  ]}
-                >
-                  {heading}
-                </h3>
-                {data.game !== undefined && (
-                  <p class="mt-2 text-muted">
-                    <FirstMarked text={data.game} />
-                  </p>
-                )}
-              </div>
-              {data.gameLogo !== undefined && (
-                <Image
-                  alt=""
-                  class="h-20 w-28 shrink-0 object-contain object-top-right"
-                  loading="lazy"
-                  src={data.gameLogo}
-                  height={128}
-                />
-              )}
-            </div>
-
-            <div class:list={[photo !== undefined && "mt-5"]}>
-              {hasBody && (
-                <div class="prose-copy mb-5">
-                  <Content />
-                </div>
-              )}
-
-              {data.result !== undefined && (
-                <p class="font-medium text-foreground">{data.result}</p>
-              )}
-            </div>
+            )}
           </div>
 
-          {(data.awards !== undefined || data.events !== undefined) && (
-            <div
-              class:list={[
-                "flex flex-col gap-5",
-                photo === undefined
-                  ? "md:col-start-2"
-                  : "border-t border-border pt-6 lg:col-span-2",
-              ]}
-            >
-              {data.awards !== undefined && (
-                <div>
-                  <p class="spec-label text-muted">Awards</p>
-                  <ul class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
-                    {data.awards.map((award) => (
-                      <li class="flex items-start gap-2 text-small">
-                        <Icon class="mt-0.5 text-primary-bright" name="trophy" size={20} />
-                        <span>
-                          <FirstMarked text={award} />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          <div>
+            {photo !== undefined && (
+              <div class="mb-6">
+                <RobotFigure
+                  caption={heading === label ? label : `${heading}, ${label}`}
+                  image={photo.image}
+                  imageAlt={photo.imageAlt}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  logo={data.logo}
+                  span="half"
+                />
+              </div>
+            )}
 
-              {data.events !== undefined && (
-                <div>
-                  <p class="spec-label text-muted">Events</p>
-                  <ul
-                    class:list={[
-                      "mt-2 grid gap-x-8 gap-y-3 text-small",
-                      photo !== undefined && "sm:grid-cols-2 lg:grid-cols-3",
-                    ]}
-                  >
-                    {data.events.map(eventParts).map(({ name, finish }) => (
-                      <li>
-                        <span class="text-foreground">
-                          <FirstMarked text={name} />
-                        </span>
-                        {finish !== "" && <span class="block text-muted">{finish}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
+            {hasBody && (
+              <div class="prose-copy mb-5">
+                <Content />
+              </div>
+            )}
+
+            {data.result !== undefined && <p class="font-medium text-foreground">{data.result}</p>}
+
+            {(data.awards !== undefined || data.events !== undefined) && (
+              <div class="mt-6 grid gap-6 border-t border-border pt-6 sm:grid-cols-2">
+                {data.awards !== undefined && (
+                  <div>
+                    <p class="spec-label text-muted">Awards</p>
+                    <ul class="mt-2 flex flex-col gap-2">
+                      {data.awards.map((award) => (
+                        <li class="flex items-start gap-2 text-small">
+                          <Icon class="mt-0.5 text-primary-bright" name="trophy" size={20} />
+                          <span>
+                            <FirstMarked text={award} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {data.events !== undefined && (
+                  <div class:list={[data.awards === undefined && "sm:col-span-2"]}>
+                    <p class="spec-label text-muted">Events</p>
+                    <ul
+                      class:list={[
+                        "mt-2 grid gap-x-6 gap-y-3 text-small",
+                        data.awards === undefined && "sm:grid-cols-2",
+                      ]}
+                    >
+                      {data.events.map(eventParts).map(({ name, finish }) => (
+                        <li>
+                          <span class="text-foreground">
+                            <FirstMarked text={name} />
+                          </span>
+                          {finish !== "" && <span class="block text-muted">{finish}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </li>
       ))}
     </ol>
