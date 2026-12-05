@@ -1,0 +1,59 @@
+---
+import type { ImageMetadata } from "astro";
+
+import Callout from "@/components/ui/primitives/Callout.astro";
+import Card from "@/components/ui/primitives/Card.astro";
+import Link from "@/components/ui/primitives/Link.astro";
+import ZoomImage from "@/components/ui/ZoomImage.astro";
+
+interface Fact {
+  term: string;
+  detail: string;
+  href?: string;
+}
+
+interface Props {
+  facts: readonly Fact[];
+  photo: ImageMetadata;
+  alt: string;
+  caption: string;
+}
+
+const { facts, photo, alt, caption } = Astro.props;
+---
+
+<div class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-y-3">
+  <Card class="p-6 lg:row-start-1">
+    <dl class="grid gap-y-4">
+      {facts.map((entry) => (
+        <div class="grid items-baseline gap-x-4 gap-y-1 md:grid-cols-[6rem_1fr]">
+          <dt class="spec-label text-muted">{entry.term}</dt>
+          <dd class="text-foreground">
+            {entry.href !== undefined ? (
+              <Link href={entry.href}>{entry.detail}</Link>
+            ) : (
+              entry.detail
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </Card>
+  <figure class="lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+    <div class="media-frame relative max-h-[35rem] lg:max-h-none">
+      {/* The spacer holds the 4:3 minimum; the photo fills any extra height from the card. */}
+      <div aria-hidden="true" class="aspect-4/3" />
+      <ZoomImage
+        alt={alt}
+        class="absolute inset-0 size-full object-cover object-[55%_60%]"
+        sizes="(min-width: 64rem) 34rem, 92vw"
+        src={photo}
+        width={1120}
+        widths={[560, 840, 1120]}
+      />
+    </div>
+    <Callout as="figcaption" class="mt-3 lg:mt-0" figure>
+      {caption}
+    </Callout>
+  </figure>
+</div>

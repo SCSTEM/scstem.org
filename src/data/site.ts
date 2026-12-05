@@ -101,7 +101,7 @@ interface Program {
   teamNames?: readonly string[];
   teamNumber?: number;
   teams?: number;
-  teamSize?: string;
+  teamSize?: { range: string; max: number };
   season?: string;
   meets?: string;
   hours?: string;
@@ -135,7 +135,7 @@ export const programs = {
     tagline: "Design, build, and compete with a full-size robot.",
     meets:
       "Weekly from April to December; Mondays, Tuesdays, Thursdays and Saturdays from January through competition season",
-    hours: "Weeknights 6:30–8:30 PM, Saturdays 10 AM–4 PM",
+    hours: "Weeknights 6:30–\u20608:30\u00a0PM, Saturdays 10\u00a0AM–\u20604\u00a0PM",
     competitions:
       "The Greater Pittsburgh Regional every season, plus one more event within driving range. Events run Thursday to Saturday.",
     competitionsPerSeason: 2,
@@ -153,7 +153,7 @@ export const programs = {
     tagline: "Build a LEGO® robot, solve problems, and share your ideas.",
     teams: 3,
     teamNames: ["Robot Invasion", "Awesomsauce", "Team To Be Determined"],
-    teamSize: "6–7 students per team (max 8)",
+    teamSize: { range: "6–7", max: 8 },
     season: "August to January (advancing teams may continue through June)",
     meets:
       "Typically one weeknight a week, adding a second evening and Saturdays closer to tournaments (set by team coaches)",

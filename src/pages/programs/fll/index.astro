@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 
-import tournament from "@/assets/fll/tournament.webp";
 import workspace from "@/assets/sc2/workspace.webp";
 import CtaBanner from "@/components/ui/CtaBanner.astro";
 import FeatureCard from "@/components/ui/FeatureCard.astro";
@@ -10,14 +9,12 @@ import FirstMark from "@/components/ui/FirstMark.astro";
 import Hero from "@/components/ui/Hero.astro";
 import HeroImage from "@/components/ui/HeroImage.astro";
 import JoiningFaq from "@/components/ui/JoiningFaq.astro";
+import MeetingDetails from "@/components/ui/MeetingDetails.astro";
 import Button from "@/components/ui/primitives/Button.astro";
-import Callout from "@/components/ui/primitives/Callout.astro";
-import Card from "@/components/ui/primitives/Card.astro";
 import Link from "@/components/ui/primitives/Link.astro";
 import Section from "@/components/ui/Section.astro";
 import SectionAction from "@/components/ui/SectionAction.astro";
 import StatBand from "@/components/ui/StatBand.astro";
-import ZoomImage from "@/components/ui/ZoomImage.astro";
 import { ogCards } from "@/data/ogCards";
 import { nav, programs, site } from "@/data/site";
 import ProgramLayout from "@/layouts/ProgramLayout.astro";
@@ -58,31 +55,25 @@ const season = [
 ];
 
 const logistics = [
-  { term: "Division", detail: programs.fll.division },
   { term: "Ages", detail: `${programs.fll.ages} (moving to grades 3–8 next season)` },
   { term: "Season", detail: programs.fll.season },
   { term: "When", detail: programs.fll.meets },
   { term: "Where", detail: site.location.workspace, href: site.urls.directions },
-  { term: "Teams", detail: `${String(programs.fll.teams)} teams, ${programs.fll.teamSize}` },
   { term: "Joining", detail: programs.fll.cutoff },
   { term: "Equipment", detail: "Everything provided — no laptop or LEGO® kit needed" },
 ];
 
 const trackRecord = [
   {
-    value: "~1 / yr",
-    label: "Awards over 5 years",
-    description: "Nearly one tournament award each year over the past five seasons.",
-  },
-  {
     value: "2×",
-    label: "State advancements",
-    description: "Twice advanced to the state championship, including last season.",
+    label: "State championship",
+    description: "Teams have advanced to the state championship twice, including last season.",
   },
   {
-    value: "June",
-    label: "Invitational appearance",
-    description: "Competed at a summer invitational in June last season.",
+    value: "1st",
+    label: "Innovation project",
+    description:
+      "First place for Innovation with a drain turbine that turns household wastewater into power.",
   },
 ];
 ---
@@ -146,8 +137,8 @@ const trackRecord = [
     <Fragment slot="title">Our teams and season</Fragment>
     <Fragment slot="intro">
       This season we&rsquo;re running {programs.fll.teams} Challenge teams &mdash; {teamList}
-      (team names can change from year to year) &mdash; with 6–7 students per team and a maximum of
-      8.
+      (team names can change from year to year) &mdash; with {programs.fll.teamSize.range} students
+      per team and a maximum of {programs.fll.teamSize.max}.
     </Fragment>
 
     <ol class="grid gap-x-12 gap-y-10 md:grid-cols-2">
@@ -163,69 +154,33 @@ const trackRecord = [
 
   <Section atmosphere="bubble" index={2}>
     <Fragment slot="title">When and where we meet</Fragment>
+    <Fragment slot="intro">
+      All teams meet at our shared workspace in downtown {site.location.locality}, welcoming
+      students from {site.location.county} and beyond. After your family fills out the interest
+      form, our program coordinator emails to answer questions and check whether a team has an open
+      spot.
+    </Fragment>
 
-    <Card class="p-6">
-      <dl class="grid gap-x-10 gap-y-4 md:grid-cols-2">
-        {logistics.map((entry) => (
-          <div class="grid grid-cols-[6rem_1fr] items-baseline gap-x-4">
-            <dt class="spec-label text-muted">{entry.term}</dt>
-            <dd class="text-foreground">
-              {"href" in entry ? <Link href={entry.href}>{entry.detail}</Link> : entry.detail}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </Card>
-    <div class="mt-8 grid items-center gap-8 lg:grid-cols-2">
-      <p class="measure">
-        All teams meet at our shared workspace in downtown {site.location.locality}, welcoming
-        students from {site.location.county} and beyond. After your family fills out the interest
-        form, our program coordinator emails to answer questions and check whether a team has an
-        open spot.
-      </p>
-      <figure>
-        <div class="media-frame">
-          <ZoomImage
-            alt="Inside the downtown Chambersburg workspace: a mentor draws on a large touchscreen while students sit on a table and watch, with past robots on a shelf and team banners on the walls"
-            class="w-full"
-            sizes="(min-width: 64rem) 34rem, 92vw"
-            src={workspace}
-            width={1120}
-            widths={[560, 840, 1120]}
-          />
-        </div>
-        <Callout as="figcaption" class="mt-3" figure>
-          The downtown Chambersburg workspace
-        </Callout>
-      </figure>
-    </div>
+    <MeetingDetails
+      alt="Inside the downtown Chambersburg workspace: a mentor draws on a large touchscreen while students sit on a table and watch, with past robots on a shelf and team banners on the walls"
+      caption="The downtown Chambersburg workspace"
+      facts={logistics}
+      photo={workspace}
+    />
 
-    <SectionAction href={nav.calendar.href} prompt="Need upcoming dates?" slot="action">
+    <SectionAction align="end" href={nav.calendar.href} prompt="Need upcoming dates?" slot="action">
       See the meeting calendar
     </SectionAction>
   </Section>
 
   <Section atmosphere="bubble" index={3}>
     <Fragment slot="title">Tournaments and track record</Fragment>
-    <Fragment slot="intro">{programs.fll.competitions}</Fragment>
+    <Fragment slot="intro">
+      {programs.fll.competitions} Last season, one team also competed at a summer invitational in
+      June.
+    </Fragment>
 
     <StatBand stats={trackRecord} />
-
-    <figure class="mx-auto mt-12 max-w-3xl">
-      <div class="media-frame">
-        <ZoomImage
-          alt="A LEGO League team in light-blue shirts around a competition table during a run, with robot mission models on an ocean-themed mat and other tables and teams behind them"
-          class="w-full"
-          sizes="(min-width: 72rem) 44rem, 92vw"
-          src={tournament}
-          width={1280}
-          widths={[640, 960, 1280]}
-        />
-      </div>
-      <Callout as="figcaption" class="mt-3" figure>
-        A team at the competition table during a robot run
-      </Callout>
-    </figure>
   </Section>
 
   <Section atmosphere="band">

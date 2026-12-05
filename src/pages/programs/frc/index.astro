@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 
-import awardsDisplay from "@/assets/frc/awards-display.webp";
 import biohazardLockup from "@/assets/frc/biohazard-lockup.svg";
 import driveTeam from "@/assets/frc/frc-driveteam2.webp";
 import heroVideoPoster from "@/assets/frc/hero-video-poster.webp";
@@ -15,11 +14,10 @@ import FirstMarked from "@/components/ui/FirstMarked.astro";
 import Hero from "@/components/ui/Hero.astro";
 import HeroVideo from "@/components/ui/HeroVideo.astro";
 import JoiningFaq from "@/components/ui/JoiningFaq.astro";
+import MeetingDetails from "@/components/ui/MeetingDetails.astro";
 import Button from "@/components/ui/primitives/Button.astro";
 import Callout from "@/components/ui/primitives/Callout.astro";
-import Card from "@/components/ui/primitives/Card.astro";
 import Icon from "@/components/ui/primitives/Icon.astro";
-import Link from "@/components/ui/primitives/Link.astro";
 import Section from "@/components/ui/Section.astro";
 import SectionAction from "@/components/ui/SectionAction.astro";
 import StatBand from "@/components/ui/StatBand.astro";
@@ -28,26 +26,15 @@ import ZoomImage from "@/components/ui/ZoomImage.astro";
 import { ogCards } from "@/data/ogCards";
 import { nav, programs, site } from "@/data/site";
 import ProgramLayout from "@/layouts/ProgramLayout.astro";
+import { cn } from "@/lib/cn";
 import { programTrail } from "@/lib/jsonld";
-import { awardCount, championshipSeasons, getSeasons, seasonCount } from "@/lib/seasons";
+import { awardCount, getSeasons, honorLedger, seasonCount } from "@/lib/seasons";
 
 const seasons = await getSeasons();
 const awards = awardCount(seasons);
 const seasonTotal = seasonCount(seasons);
-const championships = championshipSeasons(seasons);
 
-const timeline = seasons
-  .filter((entry) => (entry.data.awards?.length ?? 0) > 0 || championships.includes(entry))
-  .toReversed()
-  .map(({ data }) => ({
-    label: data.yearLabel ?? String(data.year),
-    honors: [
-      ...(data.events ?? [])
-        .filter((event) => event.startsWith("FIRST Championship"))
-        .map((event) => ({ icon: "flag", text: `Qualified for the ${event}` })),
-      ...(data.awards ?? []).map((award) => ({ icon: "trophy", text: award })),
-    ],
-  }));
+const ledger = honorLedger(seasons);
 
 const logistics = [
   { term: "When", detail: programs.frc.meets },
@@ -217,67 +204,60 @@ const roles = [
 
   <Section atmosphere="bubble" index={2}>
     <Fragment slot="title">When and where we meet</Fragment>
+    <Fragment slot="intro">
+      Plan on at least one meeting a week, with additional sessions available for more practice and
+      work on the robot. Tell us about your schedule so we can discuss how the team fits around
+      school and other activities. Students are welcome from {site.location.county} and beyond.
+    </Fragment>
 
-    <Card class="p-6">
-      <dl class="grid gap-x-10 gap-y-4 md:grid-cols-2">
-        {logistics.map((entry) => (
-          <div class="grid grid-cols-[5rem_1fr] items-baseline gap-x-4">
-            <dt class="spec-label text-muted">{entry.term}</dt>
-            <dd class="text-foreground">
-              {"href" in entry ? <Link href={entry.href}>{entry.detail}</Link> : entry.detail}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </Card>
-    <div class="mt-8 grid items-center gap-8 lg:grid-cols-2">
-      <p class="measure">
-        Plan on at least one meeting a week, with additional sessions available for more practice
-        and work on the robot. Tell us about your schedule so we can discuss how the team fits
-        around school and other activities. Students are welcome from {site.location.county} and
-        beyond.
-      </p>
-      <figure>
-        <div class="media-frame">
-          <ZoomImage
-            alt="Inside the downtown Chambersburg workspace: a mentor draws on a large touchscreen while students sit on a table and watch, with past robots on a shelf and team banners on the walls"
-            class="w-full"
-            sizes="(min-width: 64rem) 34rem, 92vw"
-            src={workspace}
-            width={1120}
-            widths={[560, 840, 1120]}
-          />
-        </div>
-        <Callout as="figcaption" class="mt-3" figure>
-          The downtown Chambersburg workspace
-        </Callout>
-      </figure>
-    </div>
+    <MeetingDetails
+      alt="Inside the downtown Chambersburg workspace: a mentor draws on a large touchscreen while students sit on a table and watch, with past robots on a shelf and team banners on the walls"
+      caption="The downtown Chambersburg workspace"
+      facts={logistics}
+      photo={workspace}
+    />
 
-    <SectionAction href={nav.frcCalendar.href} prompt="Need this month's dates?" slot="action">
+    <SectionAction
+      align="end"
+      href={nav.frcCalendar.href}
+      prompt="Need upcoming dates?"
+      slot="action"
+    >
       See the meeting calendar
     </SectionAction>
   </Section>
 
-  <Section atmosphere="bubble" index={3}>
+  <Section atmosphere="band">
     <Fragment slot="title">Competitions and awards</Fragment>
     <Fragment slot="intro">{programs.frc.competitions}</Fragment>
 
     <h3 class="font-sans text-h4">
-      {awards} awards in {seasonTotal} seasons
+      <FirstMarked
+        text={`${String(awards)} awards and a FIRST® Championship berth in ${String(seasonTotal)} seasons`}
+      />
     </h3>
-    <ol class="mt-6 grid gap-x-10 border-t border-border md:grid-cols-2 lg:grid-cols-3">
-      {timeline.map((entry) => (
-        <li class="grid grid-cols-[5rem_1fr] items-baseline gap-x-4 border-b border-border py-5">
-          <span class="font-mono text-h3 font-semibold text-primary-bright tabular-nums">
-            {entry.label}
-          </span>
-          <ul class="flex flex-col gap-2">
-            {entry.honors.map((honor) => (
-              <li class="flex items-start gap-2">
-                <Icon class="mt-1 shrink-0 text-primary-bright" name={honor.icon} size={20} />
-                <span>
-                  <FirstMarked text={honor.text} />
+    <ol class="mt-6 border-t border-border">
+      {ledger.map((season) => (
+        <li class="border-b border-border py-3">
+          <ul>
+            {season.honors.map((entry, index) => (
+              <li class="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-4 py-1.5 md:grid-cols-[7rem_minmax(0,22rem)_minmax(0,1fr)] md:gap-x-8">
+                <span class="font-mono text-small font-semibold text-muted md:text-h4 tabular-nums">
+                  {index === 0 ? season.label : ""}
+                </span>
+                <span
+                  class={cn(
+                    "relative font-medium md:col-start-2",
+                    entry.championship ? "text-primary-bright" : "text-foreground",
+                  )}
+                >
+                  {entry.championship && (
+                    <Icon class="absolute top-1 -left-7" name="flag" size={20} />
+                  )}
+                  <FirstMarked text={entry.honor} />
+                </span>
+                <span class="col-start-2 text-muted md:col-start-3">
+                  <FirstMarked text={entry.event} />
                 </span>
               </li>
             ))}
@@ -286,28 +266,12 @@ const roles = [
       ))}
     </ol>
 
-    <figure class="mx-auto mt-12 max-w-3xl">
-      <div class="media-frame">
-        <ZoomImage
-          alt="The 2019 Deep Space robot on a display table at a street event, wearing a blue 2018 FIRST Showcase Team ribbon, with trophies, a Deep Space plaque, flyers, and candy bowls around it and a Franklin County 4-H Robotics banner behind"
-          class="w-full"
-          sizes="(min-width: 72rem) 44rem, 92vw"
-          src={awardsDisplay}
-          width={1280}
-          widths={[640, 960, 1280]}
-        />
-      </div>
-      <Callout as="figcaption" class="mt-3" figure>
-        The 2019 Deep Space robot with our trophies at a community event
-      </Callout>
-    </figure>
-
     <SectionAction href={nav.robots.href} slot="action" variant={2}>
       See every season
     </SectionAction>
   </Section>
 
-  <Section atmosphere="bubble" index={4}>
+  <Section atmosphere="bubble" index={3}>
     <Fragment slot="title">Our mentors</Fragment>
     <Fragment slot="intro">
       STEM professionals and other volunteers help students work through design decisions, learn to
