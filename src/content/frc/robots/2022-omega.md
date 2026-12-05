@@ -2,8 +2,8 @@
 year: 2022
 name: O'Mega
 game: Rapid React
-image: ../../../assets/frc/robots/2022-robot-field-3.webp
-imageAlt: O'Mega on the competition field
+image: ../../../assets/frc/robots/2022.webp
+imageAlt: "O'Mega in the workshop on a blue 4050 bumper, with a black circular reel, a tall aluminum hook, and a green tube"
 events:
   - "Greater Pittsburgh Regional"
   - "Smoky Mountains Regional"

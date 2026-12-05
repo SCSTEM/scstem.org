@@ -4,6 +4,7 @@ import { Image } from "astro:assets";
 import biohazardLockup from "@/assets/frc/biohazard-lockup.svg";
 import driveTeam from "@/assets/frc/frc-driveteam2.webp";
 import heroVideoPoster from "@/assets/frc/hero-video-poster.webp";
+import mentors from "@/assets/frc/mentors.webp";
 import stands from "@/assets/sc2/competition-1.webp";
 import workshop from "@/assets/sc2/hands-on-2.webp";
 import whiteboard from "@/assets/sc2/leadership-1.webp";
@@ -89,7 +90,7 @@ const gallery = [
   {
     src: workshop,
     alt: "Students in the workshop testing a robot claw on an inflatable purple game cube",
-    caption: "Testing a claw in the workshop",
+    caption: "Testing a claw in the workshop, 2025",
   },
   {
     src: stands,
@@ -279,7 +280,25 @@ const roles = [
       to mentor the team.
     </Fragment>
 
-    <StatBand stats={mentorStats} />
+    <div class="grid gap-8 lg:grid-cols-2 lg:gap-x-14 lg:gap-y-3">
+      <figure class="lg:order-first lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+        <div class="media-frame relative">
+          <div aria-hidden="true" class="aspect-4/3" />
+          <ZoomImage
+            alt="A mentor in a navy jacket and a student in a maroon shirt, both wearing caps, lean over a workbench in the shop and assemble a robot drivetrain"
+            class="absolute inset-0 size-full object-cover"
+            sizes="(min-width: 64rem) 34rem, 92vw"
+            src={mentors}
+            width={1120}
+            widths={[560, 840, 1120]}
+          />
+        </div>
+        <Callout as="figcaption" class="mt-3 lg:mt-0" figure>
+          A mentor and a student assembling a drivetrain in the workshop
+        </Callout>
+      </figure>
+      <StatBand class="lg:row-start-1" stack stats={mentorStats} />
+    </div>
   </Section>
 
   <Section atmosphere="band">

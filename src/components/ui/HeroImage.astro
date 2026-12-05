@@ -13,18 +13,24 @@ interface Props {
   caption?: string | undefined;
   /** Off where the caller places the figure label itself. */
   tag?: boolean;
+  /** CSS `object-position` for photos whose subject sits off-center in the cover crop. */
+  focus?: string;
+  /** `end` fills only the right of the hero from `md`, past the scrim's opaque band, so a centered subject clears the copy. */
+  placement?: "full" | "end";
 }
 
-const { alt, src, caption, tag = true } = Astro.props;
+const { alt, src, caption, tag = true, focus, placement = "full" } = Astro.props;
 ---
 
 <Image
   alt={alt}
+  class={placement === "end" ? "md:ml-auto md:w-[65%]!" : undefined}
   fetchpriority="high"
   loading="eager"
   quality={PHOTO_QUALITY}
   sizes="100vw"
   src={src}
+  style={focus === undefined ? undefined : `object-position: ${focus}`}
   width={1920}
   widths={[640, 768, 960, 1280, 1920]}
 />

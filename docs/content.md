@@ -161,14 +161,16 @@ worth revisiting.
 ## Add a season
 
 Every Biohazard season gets one file, robot or not: `src/content/frc/robots/<year>-<name>.md`, or
-`<year>.md` when the robot has no name. A photo goes in `src/assets/frc/robots/`.
+`<year>.md` when the robot has no name. Photos go in `src/assets/frc/robots/`, named
+`<year>.webp` for the season's main photo, `<year>-logo.webp` for its logo, and
+`<year>-<short-slug>.webp` for any extra (`2021-pits.webp`). Encoding is in "Add a photograph".
 
 ```md
 ---
 year: 2026
 name: Example
 game: Example Game
-image: ../../../assets/frc/robots/2026-robot-field.webp
+image: ../../../assets/frc/robots/2026.webp
 imageAlt: Example on the competition field
 events:
   - Greater Pittsburgh Regional

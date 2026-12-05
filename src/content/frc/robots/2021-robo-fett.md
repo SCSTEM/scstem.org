@@ -3,8 +3,8 @@ year: 2021
 yearLabel: 2020-2021
 name: Robo Fett
 game: Infinite Recharge
-image: ../../../assets/frc/robots/2021-robot-field.webp
-imageAlt: Robo Fett on the competition field
+image: ../../../assets/frc/robots/2021.webp
+imageAlt: "Robo Fett in the workshop with a clear green panel etched with the Biohazard logo over its wiring, green intake wheels, and gray tires"
 events:
   - "Palmetto Regional"
   - "FIRST At Home challenges (virtual)"

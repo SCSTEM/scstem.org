@@ -13,23 +13,26 @@ interface Stat {
 interface Props {
   stats: readonly Stat[];
   class?: string;
+  /** Always one column: for a band set beside a photo. */
+  stack?: boolean;
 }
 
-const { stats, class: className } = Astro.props;
+const { stats, class: className, stack = false } = Astro.props;
 
 /**
  * A column or a single row, never a wrapping grid: a two-column intermediate would put a stray
  * inline-start border on the first cell of every later row. A short band can turn at `sm`; a long
  * one needs `lg`.
  */
-const row =
-  stats.length <= 3
+const row = stack
+  ? ""
+  : stats.length <= 3
     ? "sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0"
     : "lg:grid-flow-col lg:auto-cols-fr lg:divide-x lg:divide-y-0";
 ---
 
 <Card class={cn("overflow-hidden", className)}>
-  <dl class={cn("grid divide-y divide-border", row)}>
+  <dl class={cn("grid divide-y divide-border", stack && "h-full auto-rows-fr", row)}>
     {stats.map((stat) => (
       <div class="p-6">
         <dt class="sr-only">

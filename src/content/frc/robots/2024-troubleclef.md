@@ -2,9 +2,9 @@
 year: 2024
 name: Troubleclef
 game: Crescendo
-image: ../../../assets/frc/robots/2024-robot-field.webp
-imageAlt: Troubleclef on the competition field
-logo: ../../../assets/frc/robots/2024-troubleclef-logo.webp
+image: ../../../assets/frc/robots/2024.webp
+imageAlt: "Troubleclef on the competition field, a black ramp-shaped frame with green trim on a blue bumper marked 4050, between other teams' robots"
+logo: ../../../assets/frc/robots/2024-logo.webp
 events:
   - "Greater Pittsburgh Regional"
   - "Buckeye Regional"
