@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { getCollection, getEntry } from "astro:content";
 
+import demo from "@/assets/events/demo.webp";
 import workshop from "@/assets/sc2/hands-on-2.webp";
 import CtaBanner from "@/components/ui/CtaBanner.astro";
 import FirstMark from "@/components/ui/FirstMark.astro";
@@ -183,15 +184,34 @@ const recentOutreach = outreach
       they work and what it took to build them.
     </Fragment>
 
-    <ul class="grid gap-8 md:grid-cols-2">
-      {recentOutreach.map(({ data }) => (
-        <li class="border-t border-border pt-4">
-          <p class="spec-label text-primary-bright">{data.year}</p>
-          <h3 class="mt-2">{data.name}</h3>
-          <p class="mt-3">{data.description}</p>
-        </li>
-      ))}
-    </ul>
+    <div class="grid items-start gap-8 lg:grid-cols-2">
+      <figure>
+        <div class="media-frame">
+          <Image
+            alt="Biohazard students and mentors in green team shirts posing under a Biohazard banner beside their red-bumpered 4050 robot in a parking lot at Corn Fest"
+            class="w-full"
+            loading="lazy"
+            quality={PHOTO_QUALITY}
+            sizes="(min-width: 72rem) 34rem, (min-width: 64rem) 45vw, 92vw"
+            src={demo}
+            width={1120}
+            widths={[560, 840, 1120]}
+          />
+        </div>
+        <Callout as="figcaption" class="mt-3" figure>
+          The team and robot 4050 at Corn Fest
+        </Callout>
+      </figure>
+      <ul class="grid gap-8">
+        {recentOutreach.map(({ data }) => (
+          <li class="border-t border-border pt-4">
+            <p class="spec-label text-primary-bright">{data.year}</p>
+            <h3 class="mt-2">{data.name}</h3>
+            <p class="mt-3">{data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
     <SectionAction href={nav.contact.href} slot="action" variant={2}>
       Request a robot demonstration
     </SectionAction>

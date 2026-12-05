@@ -1,4 +1,5 @@
 ---
+import demo from "@/assets/events/demo.webp";
 import getInvolved from "@/assets/sc2/get-involved.webp";
 import FeatureCard from "@/components/ui/FeatureCard.astro";
 import FeatureGrid from "@/components/ui/FeatureGrid.astro";
@@ -68,7 +69,12 @@ const formTitle = `${nav.cta.label} with the ${site.name}`;
         your company so we can share the sponsorship levels and recognition details.
       </FeatureCard>
 
-      <FeatureCard cta="Request a robot demonstration" href={nav.contact.href} icon="events">
+      <FeatureCard
+        cta="Request a robot demonstration"
+        href={nav.contact.href}
+        image={demo}
+        imageAlt="Biohazard students and mentors in green team shirts posing under a Biohazard banner beside their red-bumpered 4050 robot at a town festival"
+      >
         <Fragment slot="title">Schools and community groups</Fragment>
         Invite students to demonstrate their robots at your school or community event. Share the
         date, location, and audience through our contact page so we can discuss a visit.
