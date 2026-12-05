@@ -13,7 +13,7 @@ runs:
     # Only the tools the jobs run; local-only tools such as agent-browser are skipped.
     - uses: jdx/mise-action@v5
       with:
-        version: 2026.10.25
+        version: 2026.11.14
         install_args: node pnpm hk actionlint
         cache: false
 
