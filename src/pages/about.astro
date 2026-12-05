@@ -1,9 +1,9 @@
 ---
-import { Image } from "astro:assets";
 import { getCollection, getEntry } from "astro:content";
 
 import demo from "@/assets/events/demo.webp";
-import workshop from "@/assets/sc2/hands-on-2.webp";
+import tournament from "@/assets/fll/tournament.webp";
+import driveTeam from "@/assets/frc/frc-driveteam.webp";
 import CtaBanner from "@/components/ui/CtaBanner.astro";
 import FirstMark from "@/components/ui/FirstMark.astro";
 import Hero from "@/components/ui/Hero.astro";
@@ -12,24 +12,23 @@ import Button from "@/components/ui/primitives/Button.astro";
 import Callout from "@/components/ui/primitives/Callout.astro";
 import Section from "@/components/ui/Section.astro";
 import SectionAction from "@/components/ui/SectionAction.astro";
+import ZoomImage from "@/components/ui/ZoomImage.astro";
 import { programPhotos } from "@/data/programPhotos";
 import { nav, programs, site } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { PHOTO_QUALITY } from "@/lib/images";
 
-const [origin, youngerTeam, outreach] = await Promise.all([
+const [origin, outreach] = await Promise.all([
   getEntry("frcTeamPhotos", "2013"),
-  getEntry("fllTeamPhotos", "2024"),
   getCollection("outreach"),
 ]);
 
-if (origin === undefined || youngerTeam === undefined) {
+if (origin === undefined) {
   throw new Error("The About page needs its selected Biohazard and FIRST LEGO League photos.");
 }
 
 const recentOutreach = outreach
   .toSorted((a, b) => b.data.year - a.data.year || b.data.month - a.data.month)
-  .slice(0, 2);
+  .slice(0, 3);
 ---
 
 <BaseLayout
@@ -63,26 +62,26 @@ const recentOutreach = outreach
     <Fragment slot="title">A place to build and learn</Fragment>
     <Fragment slot="intro">
       Our teams take part in <FirstMark />, a worldwide youth robotics community where students
-      design, build, and compete together.
+      design, build, and compete together. Families, sponsors, and volunteers keep our workspace and
+      teams running, and at least two adults, all with Pennsylvania clearances, are with students at
+      every meeting and event.
     </Fragment>
 
     <div class="grid gap-10 md:grid-cols-2 md:gap-y-0">
       <div data-about-program>
         <figure>
-          <div class="media-frame">
-            <Image
-              alt={youngerTeam.data.alt}
-              class="w-full"
-              loading="lazy"
-              quality={PHOTO_QUALITY}
+          <div class="media-frame aspect-4/3">
+            <ZoomImage
+              alt="A LEGO League team in light-blue shirts around a competition table during a robot run"
+              class="size-full object-cover object-[35%_35%]"
               sizes="(min-width: 72rem) 34rem, (min-width: 48rem) 45vw, 92vw"
-              src={youngerTeam.data.photo}
+              src={tournament}
               width={960}
               widths={[480, 672, 960]}
             />
           </div>
           <Callout as="figcaption" class="mt-3" figure>
-            Celebrating together, {youngerTeam.data.year}
+            At the competition table during a robot run
           </Callout>
         </figure>
         <p class="mt-6 spec-label text-primary-bright">Ages {programs.fll.ages}</p>
@@ -90,9 +89,9 @@ const recentOutreach = outreach
           <FirstMark /> LEGO® League
         </h3>
         <p class="mt-3">
-          Across {programs.fll.teams} Challenge teams ({programs.fll.teamSize}), younger students
-          build and program LEGO® robots, investigate a real-world problem, and share their ideas
-          with judges.
+          Across {programs.fll.teams} Challenge teams of {programs.fll.teamSize.range} students,
+          younger students build and program LEGO® robots, investigate a real-world problem, and
+          share their ideas with judges.
         </p>
         <p class="mt-4">
           <a href={programs.fll.href}>Explore LEGO® League</a>
@@ -101,43 +100,32 @@ const recentOutreach = outreach
 
       <div data-about-program>
         <figure>
-          <div class="media-frame">
-            <Image
-              alt="Biohazard students discussing a robot mechanism in the workshop"
-              class="w-full"
-              loading="lazy"
-              quality={PHOTO_QUALITY}
+          <div class="media-frame aspect-4/3">
+            <ZoomImage
+              alt="Biohazard's drive team standing with their robot"
+              class="size-full object-cover object-[50%_40%]"
               sizes="(min-width: 72rem) 34rem, (min-width: 48rem) 45vw, 92vw"
-              src={workshop}
+              src={driveTeam}
               width={960}
               widths={[480, 672, 960]}
             />
           </div>
           <Callout as="figcaption" class="mt-3" figure>
-            Working through a design together
+            Biohazard&rsquo;s drive team with their robot
           </Callout>
         </figure>
         <p class="mt-6 spec-label text-primary-bright">Ages {programs.frc.ages}</p>
         <h3 class="mt-2">{programs.frc.teamName}</h3>
         <p class="mt-3">
           Our high-school <FirstMark /> Robotics Competition team builds a full-size robot each
-          season. Students contribute through engineering, programming, design, and fundraising.
+          season. Students contribute through engineering, programming, design, and fundraising. Its{" "}
+          {programs.frc.mentors} professional mentors include {programs.frc.alumniMentors} alumni
+          who came back to coach.
         </p>
         <p class="mt-4">
           <a href={programs.frc.href}>Explore Biohazard</a>
         </p>
       </div>
-    </div>
-
-    <div class="prose-copy mt-10">
-      <p>
-        Families, sponsors, and volunteers keep our shared workspace and teams running. Of{" "}
-        {programs.frc.teamName}&rsquo;s {programs.frc.mentors} professional mentors,{" "}
-        {programs.frc.alumniMentors} are alumni who returned to mentor the team. At least two adults
-        are with students at every meeting and event, and our coaches, mentors, and volunteers
-        follow Pennsylvania and <FirstMark /> youth-protection guidelines with required Pennsylvania
-        clearances.
-      </p>
     </div>
   </Section>
 
@@ -146,13 +134,16 @@ const recentOutreach = outreach
 
     <div class="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <figure>
-        <Image
-          alt={origin.data.alt}
-          class="w-full rounded-lg"
-          loading="lazy"
-          quality={PHOTO_QUALITY}
-          src={origin.data.photo}
-        />
+        <div class="media-frame">
+          <ZoomImage
+            alt={origin.data.alt}
+            class="w-full"
+            sizes="(min-width: 48rem) 20rem, 92vw"
+            src={origin.data.photo}
+            width={640}
+            widths={[320, 480, 640]}
+          />
+        </div>
         <Callout as="figcaption" class="mt-3" figure>
           Biohazard&rsquo;s early years, {origin.data.year}
         </Callout>
@@ -172,7 +163,7 @@ const recentOutreach = outreach
         </p>
       </div>
     </div>
-    <SectionAction href={nav.history.href} slot="action">
+    <SectionAction align="end" href={nav.history.href} slot="action">
       Explore our history and team photos
     </SectionAction>
   </Section>
@@ -184,14 +175,12 @@ const recentOutreach = outreach
       they work and what it took to build them.
     </Fragment>
 
-    <div class="grid items-start gap-8 lg:grid-cols-2">
+    <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <figure>
-        <div class="media-frame">
-          <Image
+        <div class="media-frame aspect-[16/15] md:aspect-[3/2] lg:aspect-[16/15]">
+          <ZoomImage
             alt="Biohazard students and mentors in green team shirts posing under a Biohazard banner beside their red-bumpered 4050 robot in a parking lot at Corn Fest"
-            class="w-full"
-            loading="lazy"
-            quality={PHOTO_QUALITY}
+            class="size-full object-cover object-[36%_50%]"
             sizes="(min-width: 72rem) 34rem, (min-width: 64rem) 45vw, 92vw"
             src={demo}
             width={1120}
@@ -205,14 +194,13 @@ const recentOutreach = outreach
       <ul class="grid gap-8">
         {recentOutreach.map(({ data }) => (
           <li class="border-t border-border pt-4">
-            <p class="spec-label text-primary-bright">{data.year}</p>
-            <h3 class="mt-2">{data.name}</h3>
+            <h3>{data.name}</h3>
             <p class="mt-3">{data.description}</p>
           </li>
         ))}
       </ul>
     </div>
-    <SectionAction href={nav.contact.href} slot="action" variant={2}>
+    <SectionAction align="end" href={nav.contact.href} slot="action" variant={2}>
       Request a robot demonstration
     </SectionAction>
   </Section>

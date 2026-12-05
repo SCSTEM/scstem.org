@@ -19,3 +19,53 @@ export const championshipSeasons = (seasons: readonly Season[]): Season[] =>
   seasons
     .filter((season) => season.data.events?.some((event) => event.startsWith("FIRST Championship")))
     .toReversed();
+
+const CHAMPIONSHIP = "FIRST Championship";
+
+/** A two-season label ("2020-2021") shortens to "2020–21"; any other label passes through. */
+const shortSeasonLabel = (label: string): string =>
+  label.replace(/^(\d{4})\s*[-–]\s*\d{2}(\d{2})$/u, "$1–$2");
+
+const splitAtLastComma = (text: string): { head: string; tail: string } => {
+  const at = text.lastIndexOf(", ");
+  return at < 0 ? { head: text, tail: "" } : { head: text.slice(0, at), tail: text.slice(at + 2) };
+};
+
+interface Honor {
+  championship: boolean;
+  /** What was won or reached. */
+  honor: string;
+  /** Where it happened; empty when the source names no event. */
+  event: string;
+}
+
+export interface LedgerSeason {
+  label: string;
+  honors: Honor[];
+}
+
+/** Seasons with a championship berth or an award, oldest first. */
+export const honorLedger = (seasons: readonly Season[]): LedgerSeason[] =>
+  seasons
+    .filter(
+      ({ data }) =>
+        (data.awards?.length ?? 0) > 0 ||
+        data.events?.some((event) => event.startsWith(CHAMPIONSHIP)),
+    )
+    .toReversed()
+    .map(({ data }) => ({
+      label: shortSeasonLabel(data.yearLabel ?? String(data.year)),
+      honors: [
+        ...(data.events ?? [])
+          .filter((event) => event.startsWith(CHAMPIONSHIP))
+          .map((event) => ({
+            championship: true,
+            honor: `Qualified for the ${CHAMPIONSHIP}`,
+            event: event.slice(CHAMPIONSHIP.length).replace(/^,\s*/u, ""),
+          })),
+        ...(data.awards ?? []).map((award) => {
+          const { head, tail } = splitAtLastComma(award);
+          return { championship: false, honor: head, event: tail };
+        }),
+      ],
+    }));

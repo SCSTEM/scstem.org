@@ -2,9 +2,9 @@
 year: 2023
 name: Viper
 game: Charged Up
-image: ../../../assets/frc/robots/2023-robot-field.webp
-imageAlt: Viper on the competition field
-logo: ../../../assets/frc/robots/2023-viper-logo.webp
+image: ../../../assets/frc/robots/2023.webp
+imageAlt: "Viper on the competition field with red 4050 bumpers and a green articulated arm, reaching its claw toward a purple inflatable game cube"
+logo: ../../../assets/frc/robots/2023-logo.webp
 events:
   - "Greater Pittsburgh Regional"
   - "Battle O' Baltimore (off-season)"
