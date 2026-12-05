@@ -83,12 +83,17 @@ const entries = rendered.map((entry, index) => ({
             "grid",
             photo === undefined
               ? "gap-x-8 gap-y-3 border-t border-border py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-              : "items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-14",
+              : [
+                  "items-start gap-8 py-10 md:py-14 lg:gap-12",
+                  flip
+                    ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+                    : "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
+                ],
             endsRun && "border-b",
           ]}
         >
           {photo !== undefined && (
-            <div class:list={[flip && "lg:order-last"]}>
+            <div class:list={[flip && "lg:col-start-2 lg:row-start-1"]}>
               <RobotFigure
                 caption={heading === label ? label : `${heading}, ${label}`}
                 image={photo.image}
@@ -100,7 +105,12 @@ const entries = rendered.map((entry, index) => ({
             </div>
           )}
 
-          <div class:list={[photo === undefined && "contents"]}>
+          <div
+            class:list={[
+              photo === undefined ? "contents" : "lg:self-center",
+              flip && "lg:col-start-1 lg:row-start-1",
+            ]}
+          >
             <div class="flex items-start justify-between gap-6">
               <div>
                 {heading !== label && <p class="spec-label text-primary-bright">{label}</p>}
@@ -121,7 +131,7 @@ const entries = rendered.map((entry, index) => ({
               {data.gameLogo !== undefined && (
                 <Image
                   alt=""
-                  class="box-content h-20 w-28 shrink-0 rounded-md bg-paper object-contain p-2"
+                  class="h-20 w-28 shrink-0 object-contain object-top-right"
                   loading="lazy"
                   src={data.gameLogo}
                   height={128}
@@ -139,24 +149,43 @@ const entries = rendered.map((entry, index) => ({
               {data.result !== undefined && (
                 <p class="font-medium text-foreground">{data.result}</p>
               )}
+            </div>
+          </div>
 
+          {(data.awards !== undefined || data.events !== undefined) && (
+            <div
+              class:list={[
+                "flex flex-col gap-5",
+                photo === undefined
+                  ? "md:col-start-2"
+                  : "border-t border-border pt-6 lg:col-span-2",
+              ]}
+            >
               {data.awards !== undefined && (
-                <ul class="mt-3 flex flex-col gap-2">
-                  {data.awards.map((award) => (
-                    <li class="flex items-start gap-2 text-small">
-                      <Icon class="mt-0.5 text-primary-bright" name="trophy" size={20} />
-                      <span>
-                        <FirstMarked text={award} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div>
+                  <p class="spec-label text-muted">Awards</p>
+                  <ul class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
+                    {data.awards.map((award) => (
+                      <li class="flex items-start gap-2 text-small">
+                        <Icon class="mt-0.5 text-primary-bright" name="trophy" size={20} />
+                        <span>
+                          <FirstMarked text={award} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               {data.events !== undefined && (
-                <div class="mt-4">
+                <div>
                   <p class="spec-label text-muted">Events</p>
-                  <ul class="mt-2 flex flex-col gap-1.5 text-small">
+                  <ul
+                    class:list={[
+                      "mt-2 grid gap-x-8 gap-y-3 text-small",
+                      photo !== undefined && "sm:grid-cols-2 lg:grid-cols-3",
+                    ]}
+                  >
                     {data.events.map(eventParts).map(({ name, finish }) => (
                       <li>
                         <span class="text-foreground">
@@ -169,7 +198,7 @@ const entries = rendered.map((entry, index) => ({
                 </div>
               )}
             </div>
-          </div>
+          )}
         </li>
       ))}
     </ol>

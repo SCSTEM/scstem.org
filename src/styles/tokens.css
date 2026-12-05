@@ -32,7 +32,6 @@
   --sc2-ink: light-dark(#8e949b, #0c0c0c); /* drafted shadow ink, never a fill */
   --sc2-logo: light-dark(#171717, #fafafa); /* the one-color lockup: brand Black or White */
   --sc2-print: light-dark(#262626, transparent); /* the dark ground a logo drawn for one keeps */
-  --sc2-paper: light-dark(transparent, #fafafa); /* the light ground a logo drawn for one keeps */
 
   --sc2-foreground: light-dark(#16181b, #fafafa); /* headings, nav, emphasis */
   --sc2-body: light-dark(#2b2f34, #d4d4d4);
