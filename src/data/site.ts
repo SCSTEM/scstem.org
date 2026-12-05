@@ -91,15 +91,21 @@ export type PagePath = "/" | `/${string}`;
 interface Program {
   accent?: Exclude<Accent, "yellow">;
   ages?: string;
+  division?: string;
   href: PagePath;
   name: string;
   shortName: string;
   since?: number;
   tagline?: string;
   teamName?: string;
+  teamNames?: readonly string[];
   teamNumber?: number;
+  teams?: number;
+  teamSize?: string;
+  season?: string;
   meets?: string;
   hours?: string;
+  cutoff?: string;
   competitions?: string;
   competitionsPerSeason?: number;
   students?: string;
@@ -142,8 +148,19 @@ export const programs = {
   fll: {
     name: "FIRST LEGO League",
     shortName: "FLL",
-    ages: "9–16",
+    division: "Challenge (Founder Edition)",
+    ages: "9–14",
     tagline: "Build a LEGO® robot, solve problems, and share your ideas.",
+    teams: 3,
+    teamNames: ["Robot Invasion", "Awesomsauce", "Team To Be Determined"],
+    teamSize: "6–7 students per team (max 8)",
+    season: "August to January (advancing teams may continue through June)",
+    meets:
+      "Typically one weeknight a week, adding a second evening and Saturdays closer to tournaments (set by team coaches)",
+    hours: "Typically one weeknight a week, August–January",
+    cutoff: "No later than the end of August (waitlist when teams are full)",
+    competitions:
+      "Regional tournament in January, with possible advancement to states, invitationals, or the World Festival in the months that follow.",
     accent: "orange",
     href: "/programs/fll",
   },

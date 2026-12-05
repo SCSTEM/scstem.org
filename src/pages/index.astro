@@ -4,7 +4,7 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import { getCollection } from "astro:content";
 
-import cheering from "@/assets/events/cheering.webp";
+import firstMatch from "@/assets/events/first-match.webp";
 import firstAcronym from "@/assets/first/first-horizontal-acro-dark.png";
 import firstLockup from "@/assets/first/first-horizontal-dark.png";
 import fllField from "@/assets/fll/legos.webp";
@@ -226,16 +226,16 @@ const outreachKinds = {
       <figure>
         <div class="media-frame">
           <ZoomImage
-            alt="Biohazard students and parents cheering in the stands, holding up light-up 4050 signs"
+            alt="An overhead view of a FIRST Robotics Competition match: robots on the field, drivers at their stations, referees beside the field, and stands filled with spectators on both sides"
             class="w-full"
             sizes="(min-width: 64rem) 34rem, 92vw"
-            src={cheering}
+            src={firstMatch}
             width={1120}
             widths={[560, 840, 1120]}
           />
         </div>
         <Callout as="figcaption" class="mt-3" figure>
-          {programs.frc.teamName} in the stands at a <FirstMark /> competition
+          A <FirstMark /> Robotics Competition match, 2023 Greater Pittsburgh Regional
         </Callout>
       </figure>
     </div>
