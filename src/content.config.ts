@@ -131,8 +131,6 @@ const teamPhotoSchema = ({ image }: SchemaContext) =>
     photo: image(),
     alt: z.string(),
     caption: z.string().optional(),
-    /** CSS `object-position` for the hero crop; omit to centre. */
-    position: z.string().optional(),
   });
 
 const frcTeamPhotos = defineCollection({

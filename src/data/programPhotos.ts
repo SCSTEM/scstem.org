@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
 
-import fllRobots from "@/assets/fll/lego-robots.webp";
+import fllBuild from "@/assets/fll/mid-build.webp";
 import driveTeam from "@/assets/frc/frc-driveteam.webp";
 import students from "@/assets/sc2/students.webp";
 import { type ProgramKey, programs } from "@/data/site";
@@ -17,8 +17,8 @@ export const programPhotos = {
     caption: "Drive team and robot",
   },
   fll: {
-    image: fllRobots,
-    alt: "LEGO® robots built by South Central STEM Collective students",
-    caption: "Student-built LEGO® robots",
+    image: fllBuild,
+    alt: "Two FIRST LEGO League students in light-blue team shirts building a LEGO robot at the edge of an ocean-themed game mat",
+    caption: "Building a LEGO® robot at a tournament",
   },
 } as const satisfies Record<ProgramKey, { image: ImageMetadata; alt: string; caption: string }>;
