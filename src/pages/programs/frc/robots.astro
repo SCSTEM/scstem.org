@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { render } from "astro:content";
 
 import pits from "@/assets/frc/robots/2021-pits.webp";
@@ -14,7 +15,7 @@ import { ogCards } from "@/data/ogCards";
 import { nav, programs } from "@/data/site";
 import ProgramLayout from "@/layouts/ProgramLayout.astro";
 import { programTrail } from "@/lib/jsonld";
-import { awardCount, getSeasons } from "@/lib/seasons";
+import { awardCount, eventParts, getSeasons } from "@/lib/seasons";
 
 const seasons = await getSeasons();
 const latestYear = seasons[0]?.data.year ?? programs.frc.since;
@@ -100,20 +101,31 @@ const entries = rendered.map((entry, index) => ({
           )}
 
           <div class:list={[photo === undefined && "contents"]}>
-            <div>
-              {heading !== label && <p class="spec-label text-primary-bright">{label}</p>}
-              <h3
-                class:list={[
-                  photo === undefined ? "text-h3" : "text-h2",
-                  heading !== label && "mt-2",
-                ]}
-              >
-                {heading}
-              </h3>
-              {data.game !== undefined && (
-                <p class="mt-2 text-muted">
-                  <FirstMarked text={data.game} />
-                </p>
+            <div class="flex items-start justify-between gap-6">
+              <div>
+                {heading !== label && <p class="spec-label text-primary-bright">{label}</p>}
+                <h3
+                  class:list={[
+                    photo === undefined ? "text-h3" : "text-h2",
+                    heading !== label && "mt-2",
+                  ]}
+                >
+                  {heading}
+                </h3>
+                {data.game !== undefined && (
+                  <p class="mt-2 text-muted">
+                    <FirstMarked text={data.game} />
+                  </p>
+                )}
+              </div>
+              {data.gameLogo !== undefined && (
+                <Image
+                  alt=""
+                  class="box-content h-20 w-28 shrink-0 rounded-md bg-paper object-contain p-2"
+                  loading="lazy"
+                  src={data.gameLogo}
+                  height={128}
+                />
               )}
             </div>
 
@@ -142,10 +154,19 @@ const entries = rendered.map((entry, index) => ({
               )}
 
               {data.events !== undefined && (
-                <p class="mt-3 text-small">
-                  <span class="spec-label text-muted">Events</span>{" "}
-                  <FirstMarked text={data.events.join(" · ")} />
-                </p>
+                <div class="mt-4">
+                  <p class="spec-label text-muted">Events</p>
+                  <ul class="mt-2 flex flex-col gap-1.5 text-small">
+                    {data.events.map(eventParts).map(({ name, finish }) => (
+                      <li>
+                        <span class="text-foreground">
+                          <FirstMarked text={name} />
+                        </span>
+                        {finish !== "" && <span class="block text-muted">{finish}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
           </div>
