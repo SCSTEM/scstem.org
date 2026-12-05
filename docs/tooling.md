@@ -206,19 +206,24 @@ audit uses the installed Chrome on `ubuntu-latest`, with that exact binary passe
 
 ### Performance budgets
 
-`lighthouserc.json`, every assertion an error:
+`lighthouserc.json`:
 
-| Assertion                | Budget    |
-| ------------------------ | --------- |
-| Performance              | ≥ 0.95    |
-| Accessibility            | = 1.00    |
-| SEO                      | = 1.00    |
-| Best Practices           | ≥ 0.95    |
-| Largest Contentful Paint | < 2000 ms |
-| Cumulative Layout Shift  | < 0.05    |
-| Total Blocking Time      | < 100 ms  |
-| Script transfer size     | < 35 KB   |
-| Total page transfer size | < 1 MB    |
+| Assertion                | Budget    | Level |
+| ------------------------ | --------- | ----- |
+| Performance              | ≥ 0.95    | warn  |
+| Accessibility            | = 1.00    | error |
+| SEO                      | = 1.00    | error |
+| Best Practices           | ≥ 0.95    | error |
+| Largest Contentful Paint | < 2000 ms | error |
+| Cumulative Layout Shift  | < 0.05    | error |
+| Total Blocking Time      | < 100 ms  | warn  |
+| Script transfer size     | < 35 KB   | error |
+| Total page transfer size | < 1 MB    | error |
+
+Total Blocking Time and the Performance score, which weights it heavily, only warn: with one run
+per URL on a shared runner, an identical build swings across the budget, and the site runs too
+little script for the number to track the code. A warning lists in the job summary without
+failing the run.
 
 Mobile emulation with simulated throttling, so transfer size and request count dominate, and the
 simulation follows the protocol it observes: HTTP/2 with gzip, as served. Locally (`openssl` on

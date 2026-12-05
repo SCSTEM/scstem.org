@@ -17,6 +17,7 @@ interface Assertion {
   auditId: string;
   auditProperty?: string;
   expected: number;
+  level: "error" | "warn";
   operator: string;
   passed: boolean;
   url: string;
@@ -84,17 +85,20 @@ if (representative.length === 0) {
   }
 }
 
-const failed = assertions.filter((a) => !a.passed);
-if (failed.length > 0) {
-  lines.push("", `### ${String(failed.length)} failed assertion(s)`, "");
+const missed = (level: Assertion["level"], heading: string): void => {
+  const misses = assertions.filter((a) => !a.passed && a.level === level);
+  if (misses.length === 0) return;
+  lines.push("", `### ${String(misses.length)} ${heading}`, "");
   lines.push("| URL | Audit | Expected | Actual |", "|---|---|---|---|");
-  for (const a of failed) {
+  for (const a of misses) {
     const audit = a.auditProperty === undefined ? a.auditId : `${a.auditId}.${a.auditProperty}`;
     lines.push(
       `| \`${path(a.url)}\` | \`${audit}\` | ${a.operator} ${String(a.expected)} | ${String(a.actual)} |`,
     );
   }
-}
+};
+missed("error", "failed assertion(s)");
+missed("warn", "warning(s), not failing the run");
 
 if (representative.length > 0) {
   const [first] = representative;
