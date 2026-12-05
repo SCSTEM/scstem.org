@@ -18,6 +18,7 @@ import JoiningFaq from "@/components/ui/JoiningFaq.astro";
 import MeetingDetails from "@/components/ui/MeetingDetails.astro";
 import Button from "@/components/ui/primitives/Button.astro";
 import Callout from "@/components/ui/primitives/Callout.astro";
+import Card from "@/components/ui/primitives/Card.astro";
 import Icon from "@/components/ui/primitives/Icon.astro";
 import Section from "@/components/ui/Section.astro";
 import SectionAction from "@/components/ui/SectionAction.astro";
@@ -213,7 +214,7 @@ const roles = [
 
     <MeetingDetails
       alt="Inside the downtown Chambersburg workspace: a mentor draws on a large touchscreen while students sit on a table and watch, with past robots on a shelf and team banners on the walls"
-      caption="The downtown Chambersburg workspace"
+      caption="Brainstorming design ideas"
       facts={logistics}
       photo={workspace}
     />
@@ -237,35 +238,37 @@ const roles = [
         text={`${String(awards)} awards and a FIRST® Championship berth in ${String(seasonTotal)} seasons`}
       />
     </h3>
-    <ol class="mt-6 border-t border-border">
-      {ledger.map((season) => (
-        <li class="border-b border-border py-3">
-          <ul>
-            {season.honors.map((entry, index) => (
-              <li class="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-4 py-1.5 md:grid-cols-[7rem_minmax(0,22rem)_minmax(0,1fr)] md:gap-x-8">
-                <span class="font-mono text-small font-semibold text-muted md:text-h4 tabular-nums">
-                  {index === 0 ? season.label : ""}
-                </span>
-                <span
-                  class={cn(
-                    "relative font-medium md:col-start-2",
-                    entry.championship ? "text-primary-bright" : "text-foreground",
-                  )}
-                >
-                  {entry.championship && (
-                    <Icon class="absolute top-1 -left-7" name="flag" size={20} />
-                  )}
-                  <FirstMarked text={entry.honor} />
-                </span>
-                <span class="col-start-2 text-muted md:col-start-3">
-                  <FirstMarked text={entry.event} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ol>
+    <Card class="mt-6 px-5 py-2 md:px-8">
+      <ol>
+        {ledger.map((season) => (
+          <li class="border-b border-border py-3 last:border-b-0">
+            <ul>
+              {season.honors.map((entry, index) => (
+                <li class="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-4 py-1.5 md:grid-cols-[7rem_minmax(0,22rem)_minmax(0,1fr)] md:gap-x-8">
+                  <span class="font-mono text-small font-semibold text-muted md:text-h4 tabular-nums">
+                    {index === 0 ? season.label : ""}
+                  </span>
+                  <span
+                    class={cn(
+                      "relative font-medium md:col-start-2",
+                      entry.championship ? "text-primary-bright" : "text-foreground",
+                    )}
+                  >
+                    {entry.championship && (
+                      <Icon class="absolute top-1 -left-7" name="flag" size={20} />
+                    )}
+                    <FirstMarked text={entry.honor} />
+                  </span>
+                  <span class="col-start-2 text-muted md:col-start-3">
+                    <FirstMarked text={entry.event} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </Card>
 
     <SectionAction href={nav.robots.href} slot="action" variant={2}>
       See every season
