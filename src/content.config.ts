@@ -81,12 +81,15 @@ const frcRobots = defineCollection({
       yearLabel: z.string().optional(),
       name: z.string().optional(),
       game: z.string().optional(),
+      /** The season logo FIRST published for `game`. */
+      gameLogo: image().optional(),
       image: image().optional(),
       imageAlt: z.string().optional(),
       logo: image().optional(),
       /**
-       * In the order played; an event starting with "FIRST Championship" marks a championship
-       * season.
+       * In the order played, each as "Event — finish" where the finish is known ("Buckeye Regional —
+       * Ranked 15th of 53 · Quarterfinalist, first pick"); an event starting with "FIRST
+       * Championship" marks a championship season.
        */
       events: z.array(z.string()).optional(),
       result: z.string().optional(),

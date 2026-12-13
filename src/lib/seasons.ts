@@ -22,6 +22,18 @@ export const championshipSeasons = (seasons: readonly Season[]): Season[] =>
 
 const CHAMPIONSHIP = "FIRST Championship";
 
+interface SeasonEvent {
+  name: string;
+  /** The team's finish there; empty when unrecorded. */
+  finish: string;
+}
+
+/** Splits an `events` entry at its " — " into the event and the team's finish. */
+export const eventParts = (event: string): SeasonEvent => {
+  const [name = event, finish = ""] = event.split(" — ");
+  return { name, finish };
+};
+
 /** A two-season label ("2020-2021") shortens to "2020–21"; any other label passes through. */
 const shortSeasonLabel = (label: string): string =>
   label.replace(/^(\d{4})\s*[-–]\s*\d{2}(\d{2})$/u, "$1–$2");
@@ -58,6 +70,7 @@ export const honorLedger = (seasons: readonly Season[]): LedgerSeason[] =>
       honors: [
         ...(data.events ?? [])
           .filter((event) => event.startsWith(CHAMPIONSHIP))
+          .map((event) => eventParts(event).name)
           .map((event) => ({
             championship: true,
             honor: `Qualified for the ${CHAMPIONSHIP}`,
