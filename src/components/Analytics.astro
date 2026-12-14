@@ -9,14 +9,18 @@ import { TRACK_EVENT } from "@/lib/analytics";
 const { hostname } = new URL(site.url);
 
 /**
- * Clicks on links to these hrefs fire the named event; `data-track` covers links whose href varies
- * per entry.
+ * Clicks on links to these destinations fire the named event; `data-track` covers links whose href
+ * varies per entry. Same-site keys are a path, without a trailing slash, plus any hash; a hashed link
+ * that misses falls back to its path unless it stays on the current page.
  */
 const destinations = {
   [nav.cta.href]: "get_involved_click",
+  [`${nav.cta.href}#form`]: "interest_form_click",
+  [site.urls.getInvolvedForm]: "google_form_click",
   [nav.donate.href]: "donate_click",
-  [site.urls.donate]: "donate_click",
+  [site.urls.donate]: "paypal_click",
   [site.urls.wishlist]: "wishlist_click",
+  [site.urls.directions]: "directions_click",
   [site.urls.sponsorPacket]: "sponsor_packet_download",
 };
 
@@ -57,7 +61,18 @@ if (location.hostname === ${JSON.stringify(hostname)}) {
     document.addEventListener("click", function (event) {
       var link = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (!link) return;
-      var name = link.dataset.track || destinations[link.getAttribute("href")];
+      var url = new URL(link.href);
+      var path = url.pathname.length > 1 && url.pathname.endsWith("/")
+        ? url.pathname.slice(0, -1)
+        : url.pathname;
+      var here = location.pathname.length > 1 && location.pathname.endsWith("/")
+        ? location.pathname.slice(0, -1)
+        : location.pathname;
+      var name = url.origin === location.origin
+        ? destinations[path + url.hash] || (path === here ? undefined : destinations[path])
+        : destinations[url.origin + url.pathname + url.search] ||
+          (url.hostname === "calendar.google.com" ? "google_calendar_click" : undefined);
+      name = link.dataset.track || name;
       if (name) gtag("event", name);
     });
 

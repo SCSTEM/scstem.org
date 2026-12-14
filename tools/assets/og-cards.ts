@@ -27,6 +27,8 @@ const SYMBOL_FONT = "Inter";
 const LOCKUP = "src/assets/brand/logo-white-full.svg";
 const LOCKUP_WIDTH = 300;
 
+/** Blends a height-fit photo's left edge into the card ground. */
+const FEATHER = 160;
 const PAD = 72;
 const COLUMN = 760;
 
@@ -36,6 +38,11 @@ interface Card {
   eyebrow: string;
   title: string;
   accent: string;
+  /**
+   * Scales the photo to the card's height against its right edge instead of cropping it to the
+   * width, so a subject left of center still clears the scrim.
+   */
+  fitHeight?: boolean;
 }
 
 const cards: Card[] = [
@@ -80,6 +87,14 @@ const cards: Card[] = [
     eyebrow: "Meet the teams. Explore robotics.",
     title: "Events",
     accent: color.primary,
+  },
+  {
+    out: "src/assets/og/get-involved.jpg",
+    photo: "src/assets/sc2/hands-on-2.webp",
+    eyebrow: "Join a team or volunteer",
+    title: nav.cta.label,
+    accent: color.primary,
+    fitHeight: true,
   },
   {
     out: "src/assets/og/donate.jpg",
@@ -156,7 +171,7 @@ const lockup = img(
   lockupPng.info.height,
 );
 
-const card = (spec: Card, photo: Buffer): Element => {
+const card = (spec: Card, photo: Buffer, photoWidth: number): Element => {
   const size = spec.title.length > 24 ? 58 : 72;
   return div(
     {
@@ -169,7 +184,21 @@ const card = (spec: Card, photo: Buffer): Element => {
       fontWeight: 700,
     },
     [
-      img(dataUri("image/jpeg", photo), { position: "absolute", left: 0, top: 0 }, WIDTH, HEIGHT),
+      img(
+        dataUri("image/jpeg", photo),
+        { position: "absolute", left: WIDTH - photoWidth, top: 0 },
+        photoWidth,
+        HEIGHT,
+      ),
+      div({
+        position: "absolute",
+        display: "flex",
+        left: WIDTH - photoWidth,
+        top: 0,
+        width: FEATHER,
+        height: HEIGHT,
+        backgroundImage: `linear-gradient(to right, ${rgba(color.background, 1)}, ${rgba(color.background, 0)})`,
+      }),
       div({
         position: "absolute",
         display: "flex",
@@ -239,12 +268,14 @@ const card = (spec: Card, photo: Buffer): Element => {
 };
 
 for (const spec of cards) {
+  const { width, height } = await sharp(spec.photo).metadata();
+  const photoWidth = spec.fitHeight === true ? Math.round((HEIGHT * width) / height) : WIDTH;
   const photo = await sharp(spec.photo)
-    .resize({ width: WIDTH, height: HEIGHT, fit: "cover", position: "attention" })
+    .resize({ width: photoWidth, height: HEIGHT, fit: "cover", position: "attention" })
     .jpeg({ quality: 90 })
     .toBuffer();
 
-  const svg = await satori(card(spec, photo), {
+  const svg = await satori(card(spec, photo, photoWidth), {
     width: WIDTH,
     height: HEIGHT,
     fonts: [

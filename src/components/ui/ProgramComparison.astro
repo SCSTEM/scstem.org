@@ -1,0 +1,53 @@
+---
+import FirstMarked from "@/components/ui/FirstMarked.astro";
+import Card from "@/components/ui/primitives/Card.astro";
+import ProgramName from "@/components/ui/ProgramName.astro";
+import { programs, type ProgramTheme, site } from "@/data/site";
+import { FACT_KEYS, FACT_LABELS, nextSeason, programFacts } from "@/lib/programFacts";
+
+const columns = ["fll", "frc"] as const satisfies readonly ProgramTheme[];
+const shared = [
+  { term: "Where", detail: `Both programs, ${site.location.workspace}` },
+  { term: "Cost", detail: programs.sc2.cost },
+  { term: programs.fll.nextSeason.label, detail: nextSeason },
+];
+const track = "md:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)]";
+---
+
+<Card class="px-5 md:px-8">
+  <div aria-hidden="true" class:list={["hidden gap-x-8 py-5 md:grid", track]}>
+    <span />
+    {columns.map((key) => (
+      <span
+        class="border-t-2 border-primary pt-3 font-semibold text-foreground"
+        data-accent={programs[key].accent}
+      >
+        <span class="block spec-label text-primary-bright">{programs[key].shortName}</span>
+        <ProgramName program={key} />
+      </span>
+    ))}
+  </div>
+  <dl class="divide-y divide-border">
+    {FACT_KEYS.map((row) => (
+      <div class:list={["grid grid-cols-2 gap-x-5 gap-y-2 py-4 md:gap-x-8", track]}>
+        <dt class="col-span-2 spec-label text-muted md:col-span-1 md:pt-0.5">{FACT_LABELS[row]}</dt>
+        {columns.map((key) => (
+          <dd class="text-small text-foreground" data-accent={programs[key].accent}>
+            <span class="block spec-label text-primary-bright md:sr-only">
+              {programs[key].shortName}
+            </span>
+            <FirstMarked text={programFacts[key][row]} />
+          </dd>
+        ))}
+      </div>
+    ))}
+    {shared.map(({ term, detail }) => (
+      <div class:list={["grid grid-cols-2 gap-x-5 gap-y-2 py-4 md:gap-x-8", track]}>
+        <dt class="col-span-2 spec-label text-muted md:col-span-1 md:pt-0.5">{term}</dt>
+        <dd class="col-span-2 text-small text-foreground">
+          <FirstMarked text={detail} />
+        </dd>
+      </div>
+    ))}
+  </dl>
+</Card>

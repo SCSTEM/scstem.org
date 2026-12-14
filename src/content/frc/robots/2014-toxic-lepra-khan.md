@@ -3,6 +3,7 @@ year: 2014
 name: Toxic Lepra-Khan
 game: Aerial Assist
 gameLogo: ../../../assets/frc/games/2014-aerial-assist.webp
+gameLogoOnLight: true
 image: ../../../assets/frc/robots/2014.webp
 imageAlt: 'Toxic Lepra-Khan on a gym floor holding a large red inflatable ball against its front, with a side panel reading "TOXIC LEPRA-KHAN" and 4050'
 events:

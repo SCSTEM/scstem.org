@@ -3,6 +3,7 @@ year: 2013
 name: Total Meltdown
 game: Ultimate Ascent
 gameLogo: ../../../assets/frc/games/2013-ultimate-ascent.webp
+gameLogoOnLight: true
 image: ../../../assets/frc/robots/2013.webp
 imageAlt: "Total Meltdown in the workshop, a tilted aluminum shooter frame with sponsor decals on its panel, sitting on a blue-bumpered cart marked 4050"
 events:

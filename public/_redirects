@@ -1,11 +1,51 @@
 /join /get-involved 301
 /join/ /get-involved 301
 
+/biohazard /programs/frc 301
+/biohazard/ /programs/frc 301
 /biohazard/get-involved /get-involved 301
 /biohazard/get-involved/ /get-involved 301
 /biohazard/calendar /calendar/frc 301
 /biohazard/calendar/ /calendar/frc 301
-/biohazard/* /programs/frc/:splat 301
+/biohazard/robots /programs/frc/robots 301
+/biohazard/robots/ /programs/frc/robots 301
+
+/clubs /programs 301
+/clubs/ /programs 301
+/clubs/frc /programs/frc 301
+/clubs/frc/ /programs/frc 301
+/clubs/fll /programs/fll 301
+/clubs/fll/ /programs/fll 301
 
 /calendar /calendar/sc2 301
 /calendar/ /calendar/sc2 301
+
+/wiki /resources 301
+/wiki/ /resources 301
+/wiki/welcome /resources 301
+/wiki/welcome/ /resources 301
+/wiki/donations /donate 301
+/wiki/donations/ /donate 301
+/wiki/donations/wishlist /resources/wishlist 301
+/wiki/donations/wishlist/ /resources/wishlist 301
+/wiki/wishlist /resources/wishlist 301
+/wiki/wishlist/ /resources/wishlist 301
+/wiki/donations/packet /resources/sponsor-packet 301
+/wiki/donations/packet/ /resources/sponsor-packet 301
+/wiki/sponsor-packet /resources/sponsor-packet 301
+/wiki/sponsor-packet/ /resources/sponsor-packet 301
+/wiki/workspace /resources/directions 301
+/wiki/workspace/ /resources/directions 301
+/wiki/directions /resources/directions 301
+/wiki/directions/ /resources/directions 301
+/wiki/resources/software/free/onshape /resources/onshape 301
+/wiki/resources/software/free/onshape/ /resources/onshape 301
+/wiki/onshape /resources/onshape 301
+/wiki/onshape/ /resources/onshape 301
+
+/opengraph-image.png /og/default.jpg 301
+/image/meta.png /og/default.jpg 301
+/image/svg/logo-color.svg /icon.svg 301
+
+/biohazard/* /programs/frc/:splat 301
+/wiki/* /resources 301

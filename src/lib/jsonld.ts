@@ -29,7 +29,6 @@ export const organization: JsonLdObject = {
   alternateName: site.shortName,
   url: site.url,
   logo: `${site.url}${site.icons.png512}`,
-  email: site.email,
   description: site.description,
   address: workspaceAddress,
   areaServed: site.location.areaServed,

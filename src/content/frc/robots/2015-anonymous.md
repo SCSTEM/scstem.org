@@ -3,6 +3,7 @@ year: 2015
 name: Anonymous
 game: Recycle Rush
 gameLogo: ../../../assets/frc/games/2015-recycle-rush.webp
+gameLogoOnLight: true
 events:
   - "Greater Pittsburgh Regional — Ranked 52nd of 54"
   - "Chesapeake Regional — Ranked 36th of 58 · Winner, second pick"

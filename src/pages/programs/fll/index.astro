@@ -6,12 +6,14 @@ import CtaBanner from "@/components/ui/CtaBanner.astro";
 import FeatureCard from "@/components/ui/FeatureCard.astro";
 import FeatureGrid from "@/components/ui/FeatureGrid.astro";
 import FirstMark from "@/components/ui/FirstMark.astro";
+import FirstMarked from "@/components/ui/FirstMarked.astro";
 import Hero from "@/components/ui/Hero.astro";
 import HeroImage from "@/components/ui/HeroImage.astro";
 import JoiningFaq from "@/components/ui/JoiningFaq.astro";
 import MeetingDetails from "@/components/ui/MeetingDetails.astro";
 import Button from "@/components/ui/primitives/Button.astro";
 import Link from "@/components/ui/primitives/Link.astro";
+import ProgramSummary from "@/components/ui/ProgramSummary.astro";
 import Section from "@/components/ui/Section.astro";
 import SectionAction from "@/components/ui/SectionAction.astro";
 import StatBand from "@/components/ui/StatBand.astro";
@@ -19,6 +21,7 @@ import { ogCards } from "@/data/ogCards";
 import { nav, programs, site } from "@/data/site";
 import ProgramLayout from "@/layouts/ProgramLayout.astro";
 import { programTrail } from "@/lib/jsonld";
+import { eligibility, nextSeason } from "@/lib/programFacts";
 
 const latest = (await getCollection("fllTeamPhotos")).toSorted(
   (a, b) => b.data.year - a.data.year,
@@ -55,12 +58,13 @@ const season = [
 ];
 
 const logistics = [
-  { term: "Ages", detail: `${programs.fll.ages} (moving to grades 3–8 next season)` },
+  { term: "Ages", detail: eligibility.fll },
   { term: "Season", detail: programs.fll.season },
   { term: "When", detail: programs.fll.meets },
   { term: "Where", detail: site.location.workspace, href: site.urls.directions },
-  { term: "Joining", detail: programs.fll.cutoff },
-  { term: "Equipment", detail: "Everything provided — no laptop or LEGO® kit needed" },
+  { term: "Joining", detail: programs.fll.joining },
+  { term: "Visits", detail: programs.fll.firstVisit },
+  { term: "Equipment", detail: programs.fll.equipment },
 ];
 
 const trackRecord = [
@@ -79,26 +83,35 @@ const trackRecord = [
 ---
 
 <ProgramLayout
-  description={`Join FIRST LEGO League Challenge for ages ${programs.fll.ages} in ${site.location.locality}, PA. Build a LEGO robot, solve problems, and learn on a small team.`}
+  description={`FIRST LEGO League teams for ages ${programs.fll.ages} in ${site.location.locality}, PA, for ${programs.fll.agesSeason}. Build a LEGO robot, solve real problems, and present to judges.`}
   og={ogCards.fll}
   program="fll"
-  title="FIRST LEGO League"
+  title="FIRST LEGO League in Chambersburg, PA"
   trail={programTrail("fll")}
 >
   <Hero>
     <HeroImage alt={latest.alt} caption={latest.caption} slot="media" src={latest.photo} />
-    <Fragment slot="eyebrow">Ages {programs.fll.ages}</Fragment>
+    <Fragment slot="eyebrow">
+      Ages {programs.fll.ages} · {programs.fll.agesSeason}
+    </Fragment>
     <Fragment slot="title">
       Build, explore, and <span class="highlight-swipe">learn together</span>
     </Fragment>
-    <FirstMark /> LEGO® League Challenge brings students together in small teams to build robots and
-    tackle real-world problems. Guided by parent coaches and mentors, you&rsquo;ll design a robot,
-    research the season&rsquo;s theme, and present your ideas to judges. Beginners are welcome, and
-    we provide all equipment.
-    <Button href={nav.cta.href} size="lg" slot="actions">
-      {nav.cta.label}
+    In small teams guided by parent coaches, you&rsquo;ll build and code a LEGO® robot, research a
+    real-world problem, and present your ideas to judges. Beginners are welcome, and we provide all
+    equipment.
+    <Button href={`${nav.cta.href}#form`} size="lg" slot="actions">
+      Ask about joining
     </Button>
   </Hero>
+
+  <Section srTitle="At a glance">
+    <ProgramSummary program="fll" />
+    <p class="mt-6 measure">
+      For {programs.fll.agesSeason}, our <FirstMark /> LEGO® League teams welcome students ages
+      {programs.fll.ages}. <FirstMarked text={nextSeason} />
+    </p>
+  </Section>
 
   <Section atmosphere="bubble" index={1}>
     <Fragment slot="title">Three parts to a season</Fragment>
@@ -157,8 +170,9 @@ const trackRecord = [
     <Fragment slot="intro">
       All teams meet at our shared workspace in downtown {site.location.locality}, welcoming
       students from {site.location.county} and beyond. After your family fills out the interest
-      form, our program coordinator emails to answer questions and check whether a team has an open
-      spot.
+      form, our program coordinator emails to answer questions, check whether a team has space, and
+      schedule a visit. A parent or guardian comes along to the first visit, and we meet you in the
+      lobby.
     </Fragment>
 
     <MeetingDetails
@@ -222,10 +236,10 @@ const trackRecord = [
     <CtaBanner>
       <Fragment slot="title">Ask about joining LEGO® League</Fragment>
       Tell us your student&rsquo;s age and interests so we can check team space and answer your
-      questions. Registration closes at the end of August, we provide all equipment, and students
-      are welcome from {site.location.county} and beyond.
-      <Button href={nav.cta.href} size="lg" slot="actions">
-        {nav.cta.label}
+      questions. New students join by the end of August, we provide all equipment, and students are
+      welcome from {site.location.county} and beyond.
+      <Button href={`${nav.cta.href}#form`} size="lg" slot="actions">
+        Ask about joining
       </Button>
       <Button href={nav.calendar.href} size="lg" slot="actions" variant="secondary">
         See when teams meet

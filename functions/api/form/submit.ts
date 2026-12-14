@@ -1,103 +1,79 @@
-import type { GenericFormRequest } from "@/types";
+import { z } from "astro/zod";
 
 import { res, validateTurnstile } from "@/util";
 
-type PostedValue = boolean | number | string | null | undefined;
+/** Limits are mirrored as `maxlength` on the form's controls. */
+const Submission = z.object({
+  email: z.string().trim().max(254).pipe(z.email()),
+  /** The Slack workflow routes on these exact strings. */
+  form: z.enum(["Contact Us", "Sponsor Question"]),
+  message: z.string().trim().min(1).max(5000),
+  name: z.string().trim().min(1).max(100),
+  turnstileToken: z.string().min(1).max(2048),
+});
 
-interface PostedForm {
-  readonly email?: PostedValue;
-  readonly form?: PostedValue;
-  readonly message?: PostedValue;
-  readonly name?: PostedValue;
-  readonly turnstileToken?: PostedValue;
-}
+const UPSTREAM_TIMEOUT_MS = 8000;
 
-const isFilled = (value: PostedValue): value is string =>
-  typeof value === "string" && value.trim() !== "";
+const NOT_DELIVERED =
+  "We couldn’t confirm delivery. Please try again in a moment or use the email address in the footer.";
+
+const reply = (status: number, message: string): Response =>
+  res({ message, success: status === 200 }, status);
 
 export const onRequestPost: PagesFunction<{
   SLACK_FORM_POST_GENERIC?: string;
   TS_SECRET_KEY?: string;
 }> = async ({ env, request }) => {
   if (!env.TS_SECRET_KEY || !env.SLACK_FORM_POST_GENERIC) {
-    return res(
-      {
-        error: "Form secrets are not configured",
-        message:
-          "We cannot receive messages through this form right now. Please use the email link on this page.",
-        success: false,
-      },
-      500,
+    console.error("Form secrets are not configured");
+    return reply(
+      503,
+      "This form is unavailable right now. Please use the email address in the footer.",
     );
   }
 
-  let body: PostedForm | null;
-  try {
-    body = await request.json<PostedForm | null>();
-  } catch {
-    return res({ message: "Request body is not valid JSON", success: false }, 400);
-  }
-
-  const { email, form, message, name, turnstileToken } = body ?? {};
-  if (
-    !isFilled(email) ||
-    !isFilled(form) ||
-    !isFilled(message) ||
-    !isFilled(name) ||
-    !isFilled(turnstileToken)
-  ) {
-    return res(
-      { message: "Please complete every field before sending your message.", success: false },
+  const parsed = Submission.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    const fields = new Set(parsed.error.issues.map((issue) => issue.path[0] ?? "body"));
+    if (fields.has("form") || fields.has("body")) {
+      return reply(400, "Please reload the page and try sending your message again.");
+    }
+    if (fields.has("turnstileToken") && fields.size === 1) {
+      return reply(400, "Please complete the spam check, then send your message again.");
+    }
+    return reply(
       400,
+      "Please check your name, email address, and message, then send your message again.",
     );
   }
-  const data: GenericFormRequest = { email, form, message, name, turnstileToken };
+  const { email, form, message, name, turnstileToken } = parsed.data;
 
   try {
     const challenge = await validateTurnstile(
       env.TS_SECRET_KEY,
       turnstileToken,
       request.headers.get("CF-Connecting-IP"),
+      AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     );
-
     if (!challenge.success) {
-      return res(
-        {
-          message: "The spam check did not finish. Please reload and try again.",
-          result: challenge,
-          success: false,
-        },
-        418,
-      );
+      console.error("Turnstile rejected the token", challenge["error-codes"]);
+      return reply(403, "Please complete the spam check again, then resend your message.");
     }
 
     const posted = await fetch(env.SLACK_FORM_POST_GENERIC, {
       body: JSON.stringify({ email, form, message, name }),
       method: "POST",
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
-
     if (!posted.ok) {
-      return res(
-        {
-          error: `Slack webhook returned ${String(posted.status)}`,
-          message:
-            "We could not send your message. Please try again or use the email link on this page.",
-          success: false,
-        },
-        502,
-      );
+      console.error(`Slack webhook returned ${String(posted.status)}`);
+      return reply(502, NOT_DELIVERED);
     }
-
-    return res({ message: "Submission received", result: data, success: true }, 200);
   } catch (error) {
-    return res(
-      {
-        error,
-        message:
-          "We could not send your message. Please try again or use the email link on this page.",
-        success: false,
-      },
-      500,
-    );
+    console.error("Form delivery failed", error);
+    const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+    return reply(timedOut ? 504 : 502, NOT_DELIVERED);
   }
+
+  return reply(200, "Message delivered");
 };

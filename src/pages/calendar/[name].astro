@@ -1,8 +1,11 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 
+import FirstMarked from "@/components/ui/FirstMarked.astro";
 import Hero from "@/components/ui/Hero.astro";
 import Button from "@/components/ui/primitives/Button.astro";
+import Card from "@/components/ui/primitives/Card.astro";
+import Link from "@/components/ui/primitives/Link.astro";
 import Skeleton from "@/components/ui/primitives/Skeleton.astro";
 import Section from "@/components/ui/Section.astro";
 import { nav, programs, type ProgramTheme, site } from "@/data/site";
@@ -20,6 +23,7 @@ export const getStaticPaths = (() => {
     intro: string;
     description: string;
     title: string;
+    programs: readonly ProgramTheme[];
     theme?: ProgramTheme;
   }
 
@@ -29,20 +33,21 @@ export const getStaticPaths = (() => {
   const calendars = {
     sc2: {
       googleIds: [site.calendars.sc2, site.calendars.frc],
-      title: nav.calendar.label,
+      title: "Robotics Meetings and Events Calendar",
+      programs: ["fll", "frc"],
       heading: "Meetings, competitions, and community events",
       intro: "See what is coming up across both programs, with all times shown in Eastern Time.",
       description:
-        "Upcoming build sessions, competitions, and community events at the South Central STEM Collective in Chambersburg, Pennsylvania.",
+        "Upcoming meetings, competitions, and community events for both SC2 robotics programs in Chambersburg, PA, with typical schedules and how to plan a visit.",
     },
     frc: {
       googleIds: [site.calendars.frc],
-      title: nav.frcCalendar.label,
+      title: `${programs.frc.teamName} FRC Team ${String(programs.frc.teamNumber)} Calendar`,
+      programs: ["frc"],
       heading: "Biohazard's season",
       intro:
         "Follow the high-school team's build sessions, competitions, and off-season events, with all times shown in Eastern Time.",
-      description:
-        "Upcoming build sessions and competitions for Biohazard, the South Central STEM Collective's FIRST Robotics Competition team.",
+      description: `Upcoming build sessions and competitions for ${programs.frc.teamName}, FRC Team ${String(programs.frc.teamNumber)} in Chambersburg, PA, with the typical schedule and how to plan a visit.`,
       theme: "frc",
     },
   } as const satisfies Record<keyof typeof site.calendars, Calendar>;
@@ -59,7 +64,7 @@ const { calendar, name } = Astro.props;
 
 const trail =
   "theme" in calendar
-    ? programTrail(calendar.theme, { name: calendar.title, path: `/calendar/${name}` })
+    ? programTrail(calendar.theme, { name: nav.frcCalendar.label, path: nav.frcCalendar.href })
     : [{ name: nav.calendar.label, path: nav.calendar.href }];
 
 const embedParams = new URLSearchParams({ ctz: site.location.timeZone });
@@ -113,7 +118,13 @@ const calendarLabels = { sc2: site.shortName, frc: programs.frc.teamName };
       data-frc-label={calendarLabels.frc}
       data-time-zone={site.location.timeZone}
     >
-      <div class="flex flex-col gap-4" data-agenda-loading>
+      <noscript>
+        <p class="text-lead">
+          The live agenda needs JavaScript. <Link href={embedUrl}>Open Google Calendar</Link> for
+          upcoming dates.
+        </p>
+      </noscript>
+      <div class="flex flex-col gap-4" data-agenda-loading hidden>
         <Skeleton class="h-6 w-48" />
         <Skeleton class="h-24 w-full" />
         <Skeleton class="h-24 w-full" />
@@ -123,6 +134,58 @@ const calendarLabels = { sc2: site.shortName, frc: programs.frc.teamName };
 
       <p class="mb-6 text-lead" data-agenda-message hidden role="status"></p>
       <ol class="flex flex-col gap-10" data-agenda-days></ol>
+    </div>
+  </Section>
+
+  <Section atmosphere="ruler">
+    <Fragment slot="title">Plan a visit</Fragment>
+    <Fragment slot="intro">
+      We&rsquo;d love to meet you. Please schedule your visit in advance so someone can welcome you
+      at the door.
+    </Fragment>
+
+    <div class="mt-10 grid items-start gap-8 md:grid-cols-2">
+      <Card class="p-6">
+        <h3 class="spec-label text-muted">Typical schedule</h3>
+        <dl class="mt-4 grid gap-y-5">
+          {calendar.programs.map((key) => (
+            <div>
+              <dt class="font-semibold text-foreground">
+                {key === "frc" ? (
+                  `${programs.frc.teamName}, ${programs.frc.shortName} Team ${String(programs.frc.teamNumber)}`
+                ) : (
+                  <FirstMarked text={programs.fll.name} />
+                )}
+              </dt>
+              {(key === "frc"
+                ? [programs.frc.meets, programs.frc.hours]
+                : [programs.fll.season, programs.fll.meets]
+              ).map((line) => (
+                <dd class="mt-1 text-body">{line}</dd>
+              ))}
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      <div>
+        <ul class="flex list-disc flex-col gap-3 pl-5 text-body marker:text-muted">
+          <li>
+            Tell us when you would like to come. A volunteer will confirm a time and send
+            directions.
+          </li>
+          <li>
+            We meet visitors in the lobby of our workspace in downtown {site.location.locality}.
+          </li>
+          <li>A parent or guardian should come with a student on their first visit.</li>
+          {calendar.programs.includes("frc") && (
+            <li>{programs.frc.teamName} visitors should wear closed-toe shoes in the workshop.</li>
+          )}
+        </ul>
+        <Button class="mt-8" href={`${nav.cta.href}#form`}>
+          Arrange a visit
+        </Button>
+      </div>
     </div>
   </Section>
 </BaseLayout>
@@ -169,6 +232,7 @@ const calendarLabels = { sc2: site.shortName, frc: programs.frc.teamName };
     const list = agenda.querySelector<HTMLElement>("[data-agenda-days]");
     if (calendar === undefined || timeZone === undefined) continue;
     if (loading === null || message === null || list === null) continue;
+    loading.hidden = false;
 
     const dayFormat = new Intl.DateTimeFormat("en-US", {
       day: "numeric",

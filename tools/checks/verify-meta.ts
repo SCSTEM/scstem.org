@@ -89,7 +89,6 @@ const JsonLd = z.discriminatedUnion("@type", [
     name: text,
     url,
     logo: url,
-    email: z.email(),
     address,
     sameAs: z.array(url).min(1),
   }),

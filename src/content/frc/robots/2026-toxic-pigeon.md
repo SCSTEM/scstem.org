@@ -3,6 +3,7 @@ year: 2026
 name: Toxic Pigeon
 game: Rebuilt
 gameLogo: ../../../assets/frc/games/2026-rebuilt.webp
+gameLogoOnLight: true
 image: ../../../assets/frc/robots/2026.webp
 imageAlt: "The 2026 robot at an event, loaded with yellow balls behind a clear front guard, with a green intake roller and a red 4050 bumper"
 events:

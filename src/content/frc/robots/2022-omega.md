@@ -3,6 +3,7 @@ year: 2022
 name: O'Mega
 game: Rapid React
 gameLogo: ../../../assets/frc/games/2022-rapid-react.webp
+gameLogoOnLight: true
 image: ../../../assets/frc/robots/2022.webp
 imageAlt: "O'Mega in the workshop on a blue 4050 bumper, with a black circular reel, a tall aluminum hook, and a green tube"
 events:

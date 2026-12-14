@@ -11,14 +11,13 @@ import Link from "@/components/ui/primitives/Link.astro";
 import TitleBlock from "@/components/ui/primitives/TitleBlock.astro";
 import Section from "@/components/ui/Section.astro";
 import SocialLinks from "@/components/ui/SocialLinks.astro";
-import { nav, site } from "@/data/site";
+import { nav, programs, site } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 const fields = [
   { label: "Organization", value: site.name },
   { label: "Workspace", value: site.location.workspace },
   { label: "Community", value: site.location.areaServed },
-  { href: `mailto:${site.email}`, label: "Email", mono: true, value: site.email },
 ];
 ---
 
@@ -37,7 +36,8 @@ const fields = [
     <Fragment slot="title">Contact us</Fragment>
     Send us your questions about a program, sponsorship, or robot demonstration, and a volunteer
     will reply by email. If you&rsquo;re interested in joining a team, our{" "}
-    <Link href={nav.cta.href}>{nav.cta.label} form</Link> helps us learn about your interests.
+    <Link href={`${nav.cta.href}#form`}>{nav.cta.label} form</Link> helps us learn about your
+    interests.
   </Hero>
 
   <Section atmosphere="pool-neutral" srTitle="Send us a message">
@@ -55,8 +55,10 @@ const fields = [
           </CardHeader>
           <CardContent>
             <p>
-              To invite our students and robots to your school, group, or event, share the date,
-              location, and audience so we can discuss what our teams can bring.
+              Send us the date, location, and audience for your school, group, or event, and we will
+              let you know what our students and robots can bring. Demonstrations are free and
+              depend on volunteer availability, with priority for {site.location.county} and
+              south-central Pennsylvania.
             </p>
           </CardContent>
         </Card>
@@ -67,11 +69,14 @@ const fields = [
           </CardHeader>
           <CardContent class="flex flex-col items-start gap-4">
             <p>
-              Get in touch to arrange a visit to our downtown {site.location.locality},{" "}
-              {site.location.region} workspace. We welcome students and families from{" "}
-              {site.location.county} and beyond.
+              Both teams welcome visitors to our downtown {site.location.locality},{" "}
+              {site.location.region} workspace. Schedule your visit first, and a volunteer will
+              confirm a time, send directions, and meet you in the lobby. A parent or guardian
+              should come with a student on their first visit. {programs.frc.teamName} visitors
+              should wear closed-toe shoes.
             </p>
-            <p>
+            <p class="flex flex-wrap gap-x-6 gap-y-2">
+              <Link href={`${nav.cta.href}#form`}>Arrange a visit</Link>
               <Link href={site.urls.directions}>Directions to the workspace</Link>
             </p>
           </CardContent>

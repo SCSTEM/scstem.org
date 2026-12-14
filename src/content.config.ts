@@ -83,6 +83,8 @@ const frcRobots = defineCollection({
       game: z.string().optional(),
       /** The season logo FIRST published for `game`. */
       gameLogo: image().optional(),
+      /** The logo is drawn for a light ground and keeps one on the dark finish. */
+      gameLogoOnLight: z.boolean().optional(),
       image: image().optional(),
       imageAlt: z.string().optional(),
       logo: image().optional(),

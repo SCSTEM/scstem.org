@@ -7,15 +7,19 @@ import Icon from "@/components/ui/primitives/Icon.astro";
 import Input from "@/components/ui/primitives/Input.astro";
 import Label from "@/components/ui/primitives/Label.astro";
 import Textarea from "@/components/ui/primitives/Textarea.astro";
-import { site } from "@/data/site";
 import { cn } from "@/lib/cn";
 
+/**
+ * Each form's name is echoed into the Slack message the function posts, where the receiving end
+ * tells funnels apart by it, and the submission endpoint accepts only these.
+ */
+const events = {
+  "Contact Us": "contact_submit",
+  "Sponsor Question": "sponsor_question_submit",
+} as const;
+
 interface Props {
-  /**
-   * Echoed into the Slack message the function posts; the receiving end tells funnels apart by this
-   * string.
-   */
-  name: string;
+  name: keyof typeof events;
   class?: string;
 }
 
@@ -24,8 +28,8 @@ const { name, class: className } = Astro.props;
 const prefix = name.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
 
 const fields = [
-  { autocomplete: "name", id: `${prefix}-name`, label: "Name", type: "text" },
-  { autocomplete: "email", id: `${prefix}-email`, label: "Email", type: "email" },
+  { autocomplete: "name", id: `${prefix}-name`, label: "Name", maxlength: 100, type: "text" },
+  { autocomplete: "email", id: `${prefix}-email`, label: "Email", maxlength: 254, type: "email" },
 ] as const;
 ---
 
@@ -33,6 +37,8 @@ const fields = [
   class={cn("flex flex-col gap-5", className)}
   data-contact-form
   data-form-name={name}
+  data-track-event={events[name]}
+  method="post"
   novalidate
 >
   <div class="grid gap-5 md:grid-cols-2">
@@ -45,6 +51,7 @@ const fields = [
           aria-describedby={`${field.id}-error`}
           autocomplete={field.autocomplete}
           id={field.id}
+          maxlength={field.maxlength}
           name={field.label.toLowerCase()}
           required
           type={field.type}
@@ -61,6 +68,7 @@ const fields = [
     <Textarea
       aria-describedby={`${prefix}-message-error`}
       id={`${prefix}-message`}
+      maxlength={5000}
       name="message"
       required
     />
@@ -76,7 +84,7 @@ const fields = [
       data-form-status
       role="status"
     ></p>
-    <Button class="max-md:w-full" data-submit type="submit">
+    <Button class="max-md:w-full" data-submit disabled type="submit">
       <Icon name="send" size={20} />
       Send message
     </Button>
@@ -84,8 +92,7 @@ const fields = [
 
   <noscript>
     <p class="text-small text-body">
-      This form needs JavaScript for its spam check. Email us at{" "}
-      <a href={`mailto:${site.email}`}>{site.email}</a> to get in touch.
+      Turn on JavaScript to send a message here, or use the email address in the page footer.
     </p>
   </noscript>
 </form>
@@ -110,9 +117,17 @@ const fields = [
 
   const TURNSTILE_API = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
+  /** Longer than the endpoint's two bounded upstream calls together. */
+  const SUBMIT_TIMEOUT_MS = 20_000;
+
+  const NOT_DELIVERED =
+    "We couldn’t confirm delivery. Please try again in a moment or use the email address in the footer.";
+
+  const SPAM_CHECK = "Complete the spam check above, then send your message again.";
+
   /**
    * Injected rather than written into the markup: the widget is inert without JS, so a no-JS
-   * visitor skips the request.
+   * visitor skips the request. A failed load is forgotten so the next attempt can retry it.
    */
   let api: Promise<Turnstile> | undefined;
 
@@ -130,6 +145,8 @@ const fields = [
         resolve(loaded);
       });
       script.addEventListener("error", () => {
+        script.remove();
+        api = undefined;
         reject(new Error("Turnstile failed to load"));
       });
       document.head.append(script);
@@ -155,40 +172,55 @@ const fields = [
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]");
     const container = form.querySelector<HTMLElement>("[data-turnstile]");
     const sitekey = container?.dataset.sitekey;
+    const trackEvent = form.dataset.trackEvent;
     if (status === null || submit === null || container === null || sitekey === undefined) {
       continue;
     }
 
     let token = "";
     let widget: string | undefined;
+    let challengeFailed = false;
 
-    void turnstileApi()
-      .then((turnstile) => {
-        widget = turnstile.render(container, {
-          callback: (issued) => {
-            token = issued;
-          },
-          "error-callback": () => {
-            token = "";
-            setStatus(
-              status,
-              "error",
-              "The spam check did not finish. Please reload and try again.",
-            );
-          },
-          "expired-callback": () => {
-            token = "";
-          },
-          // The token travels in the JSON body, so the hidden input it would otherwise add
-          // has nothing to submit.
-          "response-field": false,
-          sitekey,
-          theme: "dark",
+    const loadChallenge = (): void => {
+      void turnstileApi()
+        .then((turnstile) => {
+          if (widget !== undefined) {
+            challengeFailed = false;
+            turnstile.reset(widget);
+            return;
+          }
+          widget = turnstile.render(container, {
+            callback: (issued) => {
+              token = issued;
+              challengeFailed = false;
+            },
+            "error-callback": () => {
+              token = "";
+              challengeFailed = true;
+              setStatus(status, "error", SPAM_CHECK);
+            },
+            "expired-callback": () => {
+              token = "";
+            },
+            // The token travels in the JSON body, so the hidden input it would otherwise add
+            // has nothing to submit.
+            "response-field": false,
+            sitekey,
+            theme: "dark",
+          });
+        })
+        .catch(() => {
+          challengeFailed = true;
+          setStatus(
+            status,
+            "error",
+            "Press send to load the spam check again, or use the email address in the page footer.",
+          );
         });
-      })
-      .catch(() => {
-        setStatus(status, "error", "The spam check could not load. Please reload and try again.");
-      });
+    };
+
+    loadChallenge();
+    submit.disabled = false;
 
     const controls = [...form.elements].filter(
       (element): element is HTMLInputElement | HTMLTextAreaElement =>
@@ -222,6 +254,9 @@ const fields = [
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (submit.disabled) {
+        return;
+      }
 
       const invalid = controls.map(showValidity).indexOf(false);
       if (invalid !== -1) {
@@ -230,11 +265,10 @@ const fields = [
       }
 
       if (token === "") {
-        setStatus(
-          status,
-          "error",
-          "Please wait for the spam check, then try sending your message again.",
-        );
+        setStatus(status, "error", SPAM_CHECK);
+        if (challengeFailed || widget === undefined) {
+          loadChallenge();
+        }
         return;
       }
 
@@ -252,44 +286,38 @@ const fields = [
         }),
         headers: { "Content-Type": "application/json" },
         method: "POST",
+        signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
       })
         .then(async (response) => {
-          const body = (await response.json()) as { message?: string; success?: boolean };
-          if (body.success !== true) {
-            throw new Error(body.message ?? "We could not send your message. Please try again.");
+          const reply = (await response.json().catch(() => ({}))) as {
+            message?: string;
+            success?: boolean;
+          };
+          if (!response.ok || reply.success !== true) {
+            setStatus(status, "error", reply.message ?? NOT_DELIVERED);
+            return;
           }
           setStatus(
             status,
             "ok",
             "Thanks for getting in touch. We have your message and will reply by email.",
           );
-          document.dispatchEvent(
-            new CustomEvent<string>(TRACK_EVENT, { detail: "contact_submit" }),
-          );
+          if (trackEvent !== undefined) {
+            document.dispatchEvent(new CustomEvent<string>(TRACK_EVENT, { detail: trackEvent }));
+          }
           form.reset();
           for (const control of controls) {
             control.removeAttribute("aria-invalid");
           }
         })
-        .catch((error: unknown) => {
-          setStatus(
-            status,
-            "error",
-            error instanceof Error
-              ? error.message
-              : "We could not send your message. Please try again.",
-          );
+        .catch(() => {
+          setStatus(status, "error", NOT_DELIVERED);
         })
         .finally(() => {
           submit.disabled = false;
-          // The token is single-use either way, so the widget is reset on both paths.
+          // The token is single-use whether or not delivery succeeded.
           token = "";
-          const rendered = widget;
-          if (rendered !== undefined) {
-            void turnstileApi().then((turnstile) => {
-              turnstile.reset(rendered);
-            });
-          }
+          loadChallenge();
         });
     });
   }

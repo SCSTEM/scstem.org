@@ -3,6 +3,7 @@ year: 2019
 name: Toxic Silver
 game: "Destination: Deep Space"
 gameLogo: ../../../assets/frc/games/2019-destination-deep-space.webp
+gameLogoOnLight: true
 image: ../../../assets/frc/robots/2019.webp
 imageAlt: "Toxic Silver on the competition field with red bumpers, beside another team's robot and the red game structure"
 events:
