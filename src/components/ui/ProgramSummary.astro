@@ -1,0 +1,33 @@
+---
+import FirstMarked from "@/components/ui/FirstMarked.astro";
+import Card from "@/components/ui/primitives/Card.astro";
+import Link from "@/components/ui/primitives/Link.astro";
+import { type ProgramTheme, site } from "@/data/site";
+import { FACT_LABELS, programFacts, SUMMARY_FACTS } from "@/lib/programFacts";
+
+interface Props {
+  program: ProgramTheme;
+}
+
+const { program } = Astro.props;
+const facts = programFacts[program];
+---
+
+<Card class="px-6 py-2">
+  <dl class="grid divide-y divide-border md:grid-cols-2 md:gap-x-10 md:divide-y-0 lg:grid-cols-4">
+    {SUMMARY_FACTS.map((key) => (
+      <div class="py-4">
+        <dt class="spec-label text-muted">{FACT_LABELS[key]}</dt>
+        <dd class="mt-1 text-small text-foreground">
+          <FirstMarked text={facts[key]} />
+        </dd>
+      </div>
+    ))}
+    <div class="py-4">
+      <dt class="spec-label text-muted">Where</dt>
+      <dd class="mt-1 text-small text-foreground">
+        <Link href={site.urls.directions}>{site.location.workspace}</Link>
+      </dd>
+    </div>
+  </dl>
+</Card>

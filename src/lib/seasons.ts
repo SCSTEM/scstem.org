@@ -35,7 +35,7 @@ export const eventParts = (event: string): SeasonEvent => {
 };
 
 /** A two-season label ("2020-2021") shortens to "2020–21"; any other label passes through. */
-const shortSeasonLabel = (label: string): string =>
+export const shortSeasonLabel = (label: string): string =>
   label.replace(/^(\d{4})\s*[-–]\s*\d{2}(\d{2})$/u, "$1–$2");
 
 const splitAtLastComma = (text: string): { head: string; tail: string } => {
@@ -51,8 +51,12 @@ interface Honor {
   event: string;
 }
 
+/** The season history's fragment for a season, named by its sort year ("season-2021" for 2020–21). */
+export const seasonAnchor = (year: number): string => `season-${String(year)}`;
+
 export interface LedgerSeason {
   label: string;
+  year: number;
   honors: Honor[];
 }
 
@@ -67,6 +71,7 @@ export const honorLedger = (seasons: readonly Season[]): LedgerSeason[] =>
     .toReversed()
     .map(({ data }) => ({
       label: shortSeasonLabel(data.yearLabel ?? String(data.year)),
+      year: data.year,
       honors: [
         ...(data.events ?? [])
           .filter((event) => event.startsWith(CHAMPIONSHIP))

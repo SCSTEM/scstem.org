@@ -4,6 +4,7 @@ import ogDonate from "@/assets/og/donate.jpg";
 import ogEvents from "@/assets/og/events.jpg";
 import ogFll from "@/assets/og/fll.jpg";
 import ogFrc from "@/assets/og/frc.jpg";
+import ogGetInvolved from "@/assets/og/get-involved.jpg";
 import ogPrograms from "@/assets/og/programs.jpg";
 import ogSponsors from "@/assets/og/sponsors.jpg";
 
@@ -23,6 +24,10 @@ export const ogCards = {
   frc: {
     image: ogFrc,
     alt: "The South Central STEM Collective logo over the Biohazard drive team at competition, captioned “FIRST® Robotics Competition”",
+  },
+  getInvolved: {
+    image: ogGetInvolved,
+    alt: "The South Central STEM Collective logo over students in the workshop testing a robot claw on an inflatable purple game cube, captioned “Get involved”",
   },
   programs: {
     image: ogPrograms,

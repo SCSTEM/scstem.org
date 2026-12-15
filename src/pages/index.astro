@@ -7,7 +7,7 @@ import { getCollection } from "astro:content";
 import firstMatch from "@/assets/events/first-match.webp";
 import firstAcronym from "@/assets/first/first-horizontal-acro-dark.png";
 import firstLockup from "@/assets/first/first-horizontal-dark.png";
-import fllField from "@/assets/fll/legos.webp";
+import clawTest from "@/assets/sc2/hands-on-2.webp";
 import JsonLd from "@/components/JsonLd.astro";
 import CtaBanner from "@/components/ui/CtaBanner.astro";
 import FaqList from "@/components/ui/FaqList.astro";
@@ -18,16 +18,14 @@ import HeroImage from "@/components/ui/HeroImage.astro";
 import Button from "@/components/ui/primitives/Button.astro";
 import Callout from "@/components/ui/primitives/Callout.astro";
 import Card from "@/components/ui/primitives/Card.astro";
-import Icon from "@/components/ui/primitives/Icon.astro";
 import Link from "@/components/ui/primitives/Link.astro";
 import MarkerHighlight from "@/components/ui/primitives/MarkerHighlight.astro";
 import ProgramCard from "@/components/ui/ProgramCard.astro";
 import Section from "@/components/ui/Section.astro";
 import SectionAction from "@/components/ui/SectionAction.astro";
 import SponsorStrip from "@/components/ui/SponsorStrip.astro";
-import StatBand from "@/components/ui/StatBand.astro";
 import ZoomImage from "@/components/ui/ZoomImage.astro";
-import { ALUMNI_FIELDS, OUTREACH_KINDS } from "@/content.config";
+import { ALUMNI_FIELDS } from "@/content.config";
 import { nav, programs, site } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { webSite } from "@/lib/jsonld";
@@ -46,26 +44,16 @@ const lockupArt = await renderAt(firstLockup, 640);
 const taglinePair = "block py-1.5 whitespace-nowrap sm:inline sm:py-0";
 
 const seasons = await getSeasons();
-const [latest] = seasons;
-const [firstChampionship] = championshipSeasons(seasons);
-const stat = (value: number, label: string, description?: string) =>
-  description === undefined
-    ? { value: String(value), label }
-    : { value: String(value), label, description };
-const record = [
-  stat(seasonCount(seasons), `seasons since ${String(programs.frc.since)}`),
-  stat(awardCount(seasons), "competition awards"),
-  ...(firstChampionship === undefined
-    ? []
-    : [
-        stat(
-          firstChampionship.data.year,
-          "Reached the FIRST Championship",
-          firstChampionship.data.result,
-        ),
-      ]),
-  ...(latest === undefined ? [] : [stat(latest.data.year, "Latest season", latest.data.result)]),
-];
+const [championship] = championshipSeasons(seasons);
+const championshipResult = championship?.data.result?.replace(/^\p{Lu}/u, (initial) =>
+  initial.toLowerCase(),
+);
+const championshipLead =
+  championship === undefined
+    ? undefined
+    : championshipResult === undefined
+      ? `In ${String(championship.data.year)}, ${programs.frc.teamName} reached the`
+      : `${programs.frc.teamName} ${championshipResult} in ${String(championship.data.year)} and reached the`;
 
 const alumni = await getCollection("alumni");
 
@@ -90,39 +78,31 @@ const outreachYear = Math.max(...outreach.map((entry) => entry.data.year));
 const recentOutreach = outreach
   .filter((entry) => entry.data.year === outreachYear)
   .toSorted((a, b) => a.data.month - b.data.month);
-const outreachKinds = {
-  school: { icon: "education", label: "School" },
-  sponsor: { icon: "industry", label: "Sponsor" },
-  festival: { icon: "events", label: "Festival" },
-} satisfies Record<(typeof OUTREACH_KINDS)[number], { icon: string; label: string }>;
+const outreachNames = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" }).format(
+  recentOutreach.map(({ data }) => data.name),
+);
 ---
 
-<BaseLayout description={site.description} title="Robotics in Chambersburg, PA" trail={[]}>
+<BaseLayout description={site.description} title="Youth Robotics in Chambersburg, PA" trail={[]}>
   <JsonLd data={webSite} slot="head" />
 
   <Hero>
     <HeroImage
-      alt="Two FIRST LEGO League tables of student-built robots, set up in the SC2 workshop"
-      caption="FLL tables in our workshop"
+      alt="Biohazard students in the workshop testing a robot claw on an inflatable purple game cube"
+      caption="Testing a robot claw"
+      placement="end"
       slot="media"
-      src={fllField}
+      src={clawTest}
     />
     <Fragment slot="title">
       <span class="highlight-swipe">Build a robot.</span> Find your team.
     </Fragment>
-    <p>
-      At {site.name}, students ages 9–18 explore their interests through <FirstMark /> robotics.
-      You&rsquo;ll work alongside teammates and volunteer mentors to design, build, and compete
-      while discovering what you enjoy doing.
-    </p>
-    <p class="mt-4">
-      We meet in downtown {site.location.locality}, {site.location.region}, and welcome students
-      from {site.location.county} and beyond, with or without robotics experience.
-    </p>
-    <Button href={programs.sc2.href} size="lg" slot="actions" variant="secondary">
+    Join a <FirstMark /> robotics team in downtown {site.location.locality}, {site.location.region}.
+    We welcome students ages 9–18 from {site.location.county} and beyond. No experience needed.
+    <Button href={programs.sc2.href} size="lg" slot="actions">
       Explore our programs
     </Button>
-    <Button href={nav.cta.href} size="lg" slot="actions">
+    <Button href={nav.cta.href} size="lg" slot="actions" variant="secondary">
       {nav.cta.label}
     </Button>
   </Hero>
@@ -242,11 +222,47 @@ const outreachKinds = {
   </Section>
 
   <Section atmosphere="bubble" index={2}>
-    <Fragment slot="title">
-      {programs.frc.teamName} since {programs.frc.since}
-    </Fragment>
+    <Fragment slot="title">Our teams in action</Fragment>
 
-    <StatBand stats={record} />
+    <ul class="grid gap-x-12 gap-y-10 md:grid-cols-2">
+      <li class="border-t-2 border-primary pt-5">
+        <p class="spec-label text-primary-bright">
+          {programs.frc.teamName} · since {programs.frc.since}
+        </p>
+        <h3 class="mt-2 font-sans text-h4">
+          {awardCount(seasons)} awards in {seasonCount(seasons)} seasons
+        </h3>
+        {championshipLead !== undefined && (
+          <p class="mt-2">
+            {championshipLead} <FirstMark /> Championship.
+          </p>
+        )}
+      </li>
+      <li class="border-t-2 border-primary pt-5">
+        <p class="spec-label text-primary-bright">{programs.frc.teamName} alumni</p>
+        <h3 class="mt-2 font-sans text-h4">{programs.frc.alumniMentors} alumni back as mentors</h3>
+        <p class="mt-2">
+          The {alumni.length} alumni we keep in touch with work in {alumniWork}.
+        </p>
+      </li>
+      <li class="border-t-2 border-primary pt-5">
+        <p class="spec-label text-primary-bright">
+          <FirstMark /> LEGO® League
+        </p>
+        <h3 class="mt-2 font-sans text-h4">First place for Innovation</h3>
+        <p class="mt-2">
+          A team designed a drain turbine that turns household wastewater into power.
+        </p>
+      </li>
+      <li class="border-t-2 border-primary pt-5">
+        <p class="spec-label text-primary-bright">Outreach · {outreachYear}</p>
+        <h3 class="mt-2 font-sans text-h4">Robots across the region</h3>
+        <p class="mt-2">
+          Students demonstrated their robots at {outreachNames}.{" "}
+          <Link href={nav.contact.href}>Request a free demonstration</Link>
+        </p>
+      </li>
+    </ul>
 
     <SectionAction href={nav.robots.href} slot="action" variant={1}>
       See every season
@@ -254,65 +270,10 @@ const outreachKinds = {
   </Section>
 
   <Section atmosphere="band">
-    <Fragment slot="title">Where our alumni are now</Fragment>
-    <Fragment slot="intro">
-      The {alumni.length} Biohazard alumni we keep in touch with work in {alumniWork}. Of those,{" "}
-      {programs.frc.alumniMentors} have returned as mentors to help today&rsquo;s students.
-    </Fragment>
-    <dl class="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
-      {alumniFields.map(({ field, count }) => (
-        <div class="flex flex-col-reverse gap-2">
-          <dt class="spec-label text-foreground">{field}</dt>
-          <dd class="stat">{count}</dd>
-        </div>
-      ))}
-    </dl>
-  </Section>
-
-  <Section atmosphere="bubble" index={3}>
     <Fragment slot="title">Questions about joining</Fragment>
     <FaqList entries={parentQuestions} name="parent-faq" />
     <SectionAction href={nav.contact.href} prompt="Something else?" slot="action" variant={2}>
       Ask a question
-    </SectionAction>
-  </Section>
-
-  <Section atmosphere="bubble" index={4}>
-    <Fragment slot="title">Sharing robotics across our region</Fragment>
-    <Fragment slot="intro">
-      Our students bring their robots to school expos, community festivals, and sponsor events
-      across south-central Pennsylvania, explaining how they work and what went into building them.
-      In {outreachYear}, we visited the events below.
-    </Fragment>
-
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {recentOutreach.map(({ data }) => (
-        <li class="flex flex-col gap-4 pocket p-6">
-          <span class="flex items-center gap-3">
-            <span class="grid size-9 place-items-center rounded-sm border border-current/40 text-primary-bright">
-              <Icon name={outreachKinds[data.kind].icon} size={20} />
-            </span>
-            <span class="spec-label text-muted">{outreachKinds[data.kind].label}</span>
-          </span>
-          <span class="text-h4 font-semibold text-foreground">{data.name}</span>
-          <span class="text-small text-body">{data.description}</span>
-          {data.place !== undefined && (
-            <span class="mt-auto flex items-center gap-1.5 text-small text-body">
-              <Icon class="text-muted" name="location" size={16} />
-              {data.place}
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
-
-    <SectionAction
-      href={nav.contact.href}
-      prompt="Want a robot demonstration at your school, club, or event?"
-      slot="action"
-      variant={3}
-    >
-      Request a robot demonstration
     </SectionAction>
   </Section>
 
@@ -325,7 +286,7 @@ const outreachKinds = {
 
     <SponsorStrip />
 
-    <SectionAction href={nav.sponsors.href} slot="action" variant={2}>
+    <SectionAction href={nav.sponsors.href} slot="action" variant={3}>
       Meet our sponsors
     </SectionAction>
   </Section>

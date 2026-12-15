@@ -64,12 +64,12 @@ export const site = {
 
   urls: {
     donate: "https://www.paypal.com/US/fundraiser/charity/4486755",
-    wishlist: "/wiki/wishlist",
+    wishlist: "/resources/wishlist",
     sponsorPacket: "https://assets.scstem.org/documents/Sponsor-Packet-v1.pdf",
     getInvolvedForm:
       "https://docs.google.com/forms/d/e/1FAIpQLScTjT3LHFAq1mOfKFztgMOpUT8hFWz81dYlaaDa4B8lG6yr2Q/viewform",
-    wiki: "/wiki",
-    directions: "/wiki/directions",
+    wiki: "/resources",
+    directions: "/resources/directions",
     firstInspires: "https://www.firstinspires.org/",
     moreThanRobots: "https://info.firstinspires.org/morethanrobots",
     teamVideo: "https://youtu.be/147CgudTur8",
@@ -102,10 +102,18 @@ interface Program {
   teamNumber?: number;
   teams?: number;
   teamSize?: { range: string; max: number };
+  /** The season `ages` applies to, where eligibility changes between seasons. */
+  agesSeason?: string;
+  nextSeason?: { label: string; grades: string };
   season?: string;
   meets?: string;
   hours?: string;
-  cutoff?: string;
+  commitment?: string;
+  robot?: string;
+  joining?: string;
+  equipment?: string;
+  firstVisit?: string;
+  cost?: string;
   competitions?: string;
   competitionsPerSeason?: number;
   students?: string;
@@ -124,6 +132,7 @@ export const programs = {
     name: "South Central STEM Collective",
     shortName: "SC2",
     href: "/programs",
+    cost: "We currently charge no participation fee for either program. Families cover transportation and may pay for occasional extras, such as a team shirt.",
   },
   frc: {
     name: "FIRST Robotics Competition",
@@ -136,6 +145,15 @@ export const programs = {
     meets:
       "Weekly from April to December; Mondays, Tuesdays, Thursdays and Saturdays from January through competition season",
     hours: "Weeknights 6:30–\u20608:30\u00a0PM, Saturdays 10\u00a0AM–\u20604\u00a0PM",
+    season:
+      "Kickoff in January, build season to March, competitions in spring, off-season April to December",
+    commitment:
+      "No attendance requirement. We recommend one or two meetings a week in build season, and more when you can.",
+    robot: "A full-size metal competition robot, designed in CAD",
+    joining: "Year-round, ideally in spring or summer. Visit before you commit.",
+    equipment:
+      "Provided. A personal laptop is encouraged for CAD or programming if you have one, but optional.",
+    firstVisit: "By appointment, with a parent or guardian. Visitors should wear closed-toe shoes.",
     competitions:
       "The Greater Pittsburgh Regional every season, plus one more event within driving range. Events run Thursday to Saturday.",
     competitionsPerSeason: 2,
@@ -150,6 +168,8 @@ export const programs = {
     shortName: "FLL",
     division: "Challenge (Founder Edition)",
     ages: "9–14",
+    agesSeason: "2026–27",
+    nextSeason: { label: "2027–28", grades: "3–8" },
     tagline: "Build a LEGO® robot, solve problems, and share your ideas.",
     teams: 3,
     teamNames: ["Robot Invasion", "Awesomsauce", "Team To Be Determined"],
@@ -158,7 +178,12 @@ export const programs = {
     meets:
       "Typically one weeknight a week, adding a second evening and Saturdays closer to tournaments (set by team coaches)",
     hours: "Typically one weeknight a week, August–January",
-    cutoff: "No later than the end of August (waitlist when teams are full)",
+    commitment:
+      "Each team's weekly meeting, plus the extra sessions its coaches set before tournaments",
+    robot: "A LEGO® robot for a themed table, plus a research project presented to judges",
+    joining: "By the end of August. Full teams keep a waitlist.",
+    equipment: "Provided, including LEGO® kits and laptops",
+    firstVisit: "By appointment, with a parent or guardian",
     competitions:
       "Regional tournament in January, with possible advancement to states, invitationals, or the World Festival in the months that follow.",
     accent: "orange",
@@ -207,7 +232,7 @@ const history = { label: "Our history", href: "/about/history" } as const;
 const programsHub = { label: "Programs", href: programs.sc2.href } as const;
 const robots = { label: "Season history", href: `${programs.frc.href}/robots` } as const;
 const contact = { label: "Contact", href: "/contact" } as const;
-const wiki = { label: "Wiki", href: site.urls.wiki } as const;
+const wiki = { label: "Resources", href: site.urls.wiki } as const;
 
 const programsPanel = {
   programs: ["fll", "frc"],

@@ -15,7 +15,7 @@ import { ogCards } from "@/data/ogCards";
 import { nav, programs } from "@/data/site";
 import ProgramLayout from "@/layouts/ProgramLayout.astro";
 import { programTrail } from "@/lib/jsonld";
-import { awardCount, eventParts, getSeasons } from "@/lib/seasons";
+import { awardCount, eventParts, getSeasons, seasonAnchor, shortSeasonLabel } from "@/lib/seasons";
 
 const seasons = await getSeasons();
 const latestYear = seasons[0]?.data.year ?? programs.frc.since;
@@ -28,6 +28,13 @@ const LOGO_AREA_REM2 = 84;
 const LOGO_MAX_WIDTH_REM = 12;
 const logoWidth = ({ width, height }: { width: number; height: number }): string =>
   `${Math.min(LOGO_MAX_WIDTH_REM, Math.sqrt((LOGO_AREA_REM2 * width) / height)).toFixed(2)}rem`;
+
+const seasonIndex = seasons.map(({ data }) => ({
+  id: seasonAnchor(data.year),
+  label: shortSeasonLabel(data.yearLabel ?? String(data.year)),
+}));
+
+const team = `${programs.frc.teamName}, ${programs.frc.shortName} Team ${String(programs.frc.teamNumber)}`;
 
 const rendered = await Promise.all(
   seasons.map(async (entry) => {
@@ -50,10 +57,10 @@ const rendered = await Promise.all(
 ---
 
 <ProgramLayout
-  description={`Every Biohazard season since ${String(programs.frc.since)}: the robot, the game, the events, the best finish, and all ${String(awardCount(seasons))} awards the team has won.`}
+  description={`Every season of ${team} in Chambersburg, PA, since ${String(programs.frc.since)}: each robot, game, event, and best finish, and all ${String(awardCount(seasons))} awards.`}
   og={ogCards.frc}
   program="frc"
-  title={`Biohazard, every season since ${String(programs.frc.since)}`}
+  title={`Team ${String(programs.frc.teamNumber)} Robot and Competition History`}
   trail={programTrail("frc", { name: nav.robots.label, path: nav.robots.href })}
 >
   <Hero>
@@ -67,15 +74,57 @@ const rendered = await Promise.all(
       {programs.frc.since}-{latestYear}
     </Fragment>
     <Fragment slot="title">Every season since {programs.frc.since}</Fragment>
-    Follow {programs.frc.teamName} through each season, from the robots students built to the events
-    where they competed. The record below includes competition results and awards, with photos and
-    design details where we have them.
+    Follow {team}, through each season, from the robots students built to the events where they
+    competed. The record below includes competition results and awards, with photos and design
+    details where we have them.
   </Hero>
 
   <Section atmosphere="pool" srTitle="Seasons, newest first">
+    <nav aria-labelledby="season-index" class="mb-8 md:mb-12">
+      <details class="group md:hidden">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 spec-label text-muted hover:text-foreground">
+          <span id="season-index">Jump to season</span>
+          <Icon
+            class="transition-transform duration-(--sc2-duration-ui) group-open:rotate-180"
+            name="chevron--down"
+            size={16}
+          />
+        </summary>
+        <ol class="mt-2 mb-2 grid grid-cols-4 gap-x-4 border-l border-border pl-4">
+          {seasonIndex.map(({ id, label }) => (
+            <li>
+              <a
+                class="ui-link flex min-h-11 items-center font-mono text-small tabular-nums"
+                href={`#${id}`}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <div class="hidden md:block">
+        <p aria-hidden="true" class="spec-label text-muted">
+          Jump to season
+        </p>
+        <ol class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+          {seasonIndex.map(({ id, label }) => (
+            <li>
+              <a class="ui-link font-mono text-small tabular-nums" href={`#${id}`}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </nav>
+
     <ol class="divide-y divide-border">
       {rendered.map(({ Content, data, hasBody, heading, label, photo }, index) => (
-        <li class="grid gap-x-12 gap-y-6 py-10 first:pt-0 md:py-12 lg:grid-cols-[17rem_minmax(0,40rem)]">
+        <li
+          class="grid gap-x-12 gap-y-6 py-10 first:pt-0 md:py-12 lg:grid-cols-[17rem_minmax(0,40rem)]"
+          id={seasonAnchor(data.year)}
+        >
           <div class="flex items-start justify-between gap-6 lg:sticky lg:top-24 lg:flex-col lg:justify-start lg:self-start">
             <div>
               {heading !== label && (
@@ -101,7 +150,10 @@ const rendered = await Promise.all(
             {data.gameLogo !== undefined && (
               <Image
                 alt={data.game ?? ""}
-                class="h-auto w-[calc(var(--logo-width)*0.6)] shrink-0 lg:mt-7 lg:w-(--logo-width)"
+                class:list={[
+                  "h-auto w-[calc(var(--logo-width)*0.6)] min-w-0 lg:mt-7 lg:w-(--logo-width)",
+                  data.gameLogoOnLight === true && "box-content rounded-md bg-paper p-2",
+                ]}
                 style={`--logo-width: ${logoWidth(data.gameLogo)}`}
                 height={256}
                 loading="lazy"
@@ -192,3 +244,9 @@ const rendered = await Promise.all(
     </CtaBanner>
   </Section>
 </ProgramLayout>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

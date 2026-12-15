@@ -43,6 +43,7 @@ TypeScript scripts run directly by Node (type stripping, no build step), each be
 | `check:meta`        | Every built page's head: unique title/description, og:image    | CI, after build |
 | `check:calendar`    | Recurrence, daylight saving, exceptions, and feed merging      | hk / CI         |
 | `check:events`      | Isolated future-event build, metadata, and Lighthouse fixtures | CI, after build |
+| `check:visual`      | Screenshots and layout checks of chosen routes in a browser    | by hand         |
 | `assets:og`         | Render the OG cards in `src/assets/og/`                        | by hand         |
 | `assets:underlines` | Write the hand underline strokes into `src/styles/tokens.css`  | by hand         |
 
@@ -148,6 +149,57 @@ Verify against the production build: `pnpm build && pnpm preview`, then
 `agent-browser open http://localhost:4321`. The preview is `wrangler pages dev`, the Cloudflare
 Pages runtime, so the Pages Functions (calendar, contact form), `_redirects`, and Cloudflare's
 trailing-slash redirects behave as they do in production. Stop `pnpm dev` first: both want port 4321.
+
+### Visual checks
+
+`pnpm check:visual` screenshots the routes you name in agent-browser against a running
+`pnpm preview` and checks what a screenshot alone hides. It is for targeted checks after a change
+and is not part of `pnpm check` or CI.
+
+```sh
+pnpm build && pnpm preview   # in another terminal; the check exits early when nothing answers
+pnpm check:visual /wiki/sponsor-packet /resources/sponsor-packet
+pnpm check:visual / /programs#compare --widths 1440,390,320 --theme both
+```
+
+| Option             | Default                  | Notes                                                           |
+| ------------------ | ------------------------ | --------------------------------------------------------------- |
+| `--widths`         | `1440,390`               | Any comma-separated widths; 900px tall from 1024 up, else 844px |
+| `--theme`          | `dark`                   | `dark`, `light`, or `both`                                      |
+| `--out`            | `.visual/` (git-ignored) | Writes `<width>-<theme>/<route>.png`                            |
+| `--base`           | `http://localhost:4321`  |                                                                 |
+| `--refresh-report` | none                     | A launch report's `after/` directory; see below                 |
+
+Each view loads with reduced motion, both the browser's color-scheme media and `data-mode` set to
+the theme, lazy images forced to load, fonts awaited, and marker strokes finished, then takes a
+full-page screenshot. A route with a fragment (`/programs#compare`) takes a viewport screenshot
+after navigating to the fragment instead. Filenames come from the requested route, so
+`/wiki/sponsor-packet` lands at `wiki_sponsor-packet.png` while the output prints where it
+redirected. Each view prints `PASS` or `FAIL`, its time, and its file; the run ends with the
+total time and exits 1 if any view failed. A view fails on:
+
+- a 4xx or 5xx final response, so `/does-not-exist` always fails;
+- horizontal overflow, naming up to five elements past the right edge;
+- a visible image with no pixels;
+- on full-page views of Resources articles at 1024px and wider, a missing or misplaced sidebar;
+- a fragment with no matching `id`, or one that lands under the sticky header or below the fold;
+- an embedded PDF whose viewer has not painted its first page: Chrome's viewer sometimes leaves
+  the page pane empty in a full-page capture. The check reads that pane from the screenshot,
+  restarts the browser, then reloads, before failing on the third attempt.
+
+There are no pixel baselines. Look at the screenshots for anything the checks do not cover. The
+PDF check expects a light first page, so a dark cover would fail it. A crash in agent-browser
+itself ends the run with a stack trace and no report refresh.
+
+On an M-series Mac, a view takes about 1 s (1.5 s for a long page), browser start included:
+both sponsor-packet URLs at the two default widths take about 5 s, and both themes double that.
+A PDF retry adds about 1 s per attempt.
+
+`--refresh-report <dir>/after` requires an existing directory named `after` to protect the
+baseline. It copies each passing 1440 (`desktop`) and 390 (`mobile`) full-page
+view over the launch report's existing `pages/<viewport>-<theme>/<route>.png`. Nothing else in the
+report changes: failed views, fragment views, other widths, and routes the report has no image for
+are listed and skipped, and `states/`, `previews/`, the baseline, and `manifest.json` stay as they are.
 
 `pnpm dev` (`tools/dev.ts`) runs `astro dev` with wrangler beside it on port 8788, serving the
 Pages Functions; the dev server proxies `/api` there, so the calendar and contact form work in

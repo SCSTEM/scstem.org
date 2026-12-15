@@ -3,6 +3,7 @@ import drillBits from "@/assets/sc2/drill-bits.webp";
 import ContactForm from "@/components/ui/ContactForm.astro";
 import FeatureCard from "@/components/ui/FeatureCard.astro";
 import FeatureGrid from "@/components/ui/FeatureGrid.astro";
+import FirstMark from "@/components/ui/FirstMark.astro";
 import Hero from "@/components/ui/Hero.astro";
 import HeroImage from "@/components/ui/HeroImage.astro";
 import Button from "@/components/ui/primitives/Button.astro";
@@ -24,9 +25,9 @@ const mailingAddress = [
 ---
 
 <BaseLayout
-  description="Give students tools, a place to build, and opportunities to compete. Support South Central STEM Collective online, by mail, with equipment, or as a sponsor."
+  description="Support youth robotics in Chambersburg, PA. Give online through PayPal Giving Fund, by mail, through a giving fund, with equipment, or as a sponsor."
   og={ogCards.donate}
-  title="Donate"
+  title="Support Youth Robotics"
   trail={[{ name: nav.donate.label, path: nav.donate.href }]}
 >
   <Hero>
@@ -39,9 +40,9 @@ const mailingAddress = [
     <Fragment slot="title">
       Help students <span class="highlight-swipe">learn by doing</span>
     </Fragment>
-    Your gift puts tools and materials in students&rsquo; hands, keeps our
-    {site.location.locality} workspace open, and helps cover registration fees so our teams can take
-    their robots to competition.
+    We currently charge no participation fee for either program. Your gift helps cover <FirstMark />
+    registration, workshop rent in downtown {site.location.locality}, and the tools and materials
+    students use to build their robots.
     <Button href={site.urls.donate} size="lg" slot="actions">
       Donate through PayPal
     </Button>
@@ -105,8 +106,8 @@ const mailingAddress = [
 
       <FeatureCard cta="Explore sponsorship" href={nav.sponsors.href} icon="enterprise">
         <Fragment slot="title">Corporate sponsorship</Fragment>
-        Choose from {SPONSOR_LEVELS.length} sponsorship levels to help support a season. Our
-        sponsors page introduces our partners and links to the packet with recognition details.
+        Choose from {SPONSOR_LEVELS.length} annual sponsorship levels. Our sponsors page lists what
+        each level contributes and how we thank sponsors.
       </FeatureCard>
     </FeatureGrid>
   </Section>

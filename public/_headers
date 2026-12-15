@@ -1,11 +1,12 @@
+# A rule takes one splat, so hostnames match with named placeholders. Every Pages host and every
+# subdomain of scstem.org is a preview; only the apex is production.
 https://scstem-org.pages.dev/*
   X-Robots-Tag: noindex
 
-https://*scstem-org.pages.dev/*
+https://:preview.scstem-org.pages.dev/*
   X-Robots-Tag: noindex
 
-# Every subdomain (staging, astro, …) is a preview; only the apex is production.
-https://*.scstem.org/*
+https://:subdomain.scstem.org/*
   X-Robots-Tag: noindex
 
 # The design-language guide is an internal draft on its way to the team wiki. It also sets

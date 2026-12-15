@@ -1,11 +1,18 @@
 ---
+import type { ImageMetadata } from "astro";
+
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+
 import FirstMarked from "@/components/ui/FirstMarked.astro";
 import CardTitle from "@/components/ui/primitives/CardTitle.astro";
 import Lockup from "@/components/ui/primitives/Lockup.astro";
 import RulerDivider from "@/components/ui/primitives/RulerDivider.astro";
 import TitleBlock from "@/components/ui/primitives/TitleBlock.astro";
 import SocialLinks from "@/components/ui/SocialLinks.astro";
+import { SPONSOR_LEVELS } from "@/content.config";
 import { nav, programs, site, socials } from "@/data/site";
+import { sponsorship } from "@/data/sponsorship";
 import { isExternal } from "@/lib/links";
 
 /** Declares a band surface, so the build fails a page whose last section is also a band. */
@@ -26,6 +33,43 @@ const sections = [
   },
   { title: "Find us online", links: socials },
 ] as const;
+
+const footerLevels: readonly string[] = sponsorship.footerLevels;
+const sponsors = (
+  await getCollection("sponsors", ({ data }) => data.active && footerLevels.includes(data.level))
+).toSorted(
+  (a, b) =>
+    SPONSOR_LEVELS.indexOf(a.data.level) - SPONSOR_LEVELS.indexOf(b.data.level) ||
+    a.data.name.localeCompare(b.data.name),
+);
+
+/** A name without a logo is sized as a 4:1 mark. */
+const ratioOf = (logo: ImageMetadata | undefined): number =>
+  logo === undefined ? 2 : Math.sqrt(logo.width / logo.height);
+
+/**
+ * At most 56px square on desktop, so 112 covers a 2x screen; never past a logo's own height,
+ * since upscaling only makes a heavier, blurrier file.
+ */
+const renderHeight = (logo: ImageMetadata): number =>
+  Math.min(logo.height, Math.ceil(112 / ratioOf(logo)));
+
+/**
+ * Equal-area sizing: each mark is `ratio` units wide and `1 / ratio` tall. The row shrinks the unit
+ * until every mark fits, so it needs the sum of the ratios in one row, and in the two-row fold
+ * the sum of each column's widest mark.
+ */
+const ratios = sponsors.map(({ data }) => ratioOf(data.logo));
+const foldColumns = Math.ceil(ratios.length / 2);
+const foldSum = Array.from({ length: foldColumns }, (_, i) =>
+  Math.max(ratios[i] ?? 0, ratios[i + foldColumns] ?? 0),
+).reduce((a, b) => a + b, 0);
+const rowVars = [
+  `--row-columns: ${String(ratios.length)}`,
+  `--row-sum: ${ratios.reduce((a, b) => a + b, 0).toFixed(3)}`,
+  `--fold-columns: ${String(foldColumns)}`,
+  `--fold-sum: ${foldSum.toFixed(3)}`,
+].join("; ");
 ---
 
 <footer class="bg-band shadow-table-edge" data-surface="band">
@@ -64,6 +108,43 @@ const sections = [
       </nav>
     </div>
 
+    {sponsors.length > 0 && (
+      <section aria-labelledby="footer-sponsors" class="mt-12" data-sponsor-thanks>
+        <h2 class="spec-label text-muted" id="footer-sponsors">
+          Thank you to our sponsors
+        </h2>
+        <ul data-sponsor-row class="mt-4 rounded-md bg-print px-4 py-3" style={rowVars}>
+          {sponsors.map(({ data }, i) => {
+            const Tag = data.url === undefined ? "span" : "a";
+            return (
+              <li>
+                <Tag
+                  data-sponsor-mark
+                  class="flex items-center bg-none"
+                  data-track={data.url === undefined ? undefined : "outbound_sponsor_click"}
+                  href={data.url}
+                  rel={data.url === undefined ? undefined : "sponsored noopener"}
+                  style={`--ratio: ${(ratios[i] ?? 1).toFixed(3)}`}
+                >
+                  {data.logo === undefined ? (
+                    <span class="text-small font-semibold text-foreground">{data.name}</span>
+                  ) : (
+                    <Image
+                      alt={data.name}
+                      class="h-auto w-full"
+                      height={renderHeight(data.logo)}
+                      loading="lazy"
+                      src={data.logo}
+                    />
+                  )}
+                </Tag>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
     <RulerDivider class="mt-12" />
 
     <TitleBlock
@@ -77,3 +158,33 @@ const sections = [
     />
   </div>
 </footer>
+
+<style>
+  [data-sponsor-thanks] {
+    container-type: inline-size;
+  }
+
+  /* `100cqi` is the strip's own width: less its 1rem side padding and the gaps, it is what the
+     marks share. */
+  [data-sponsor-row] {
+    --gap: 1rem;
+    --unit: min(3.5rem, (100cqi - 2rem - var(--gap) * (var(--fold-columns) - 1)) / var(--fold-sum));
+    display: grid;
+    grid-template-columns: repeat(var(--fold-columns), auto);
+    justify-content: space-between;
+    justify-items: center;
+    align-items: center;
+    gap: 1rem var(--gap);
+  }
+
+  @container (width >= 20rem) {
+    [data-sponsor-row] {
+      --unit: min(3.5rem, (100cqi - 2rem - var(--gap) * (var(--row-columns) - 1)) / var(--row-sum));
+      grid-template-columns: repeat(var(--row-columns), auto);
+    }
+  }
+
+  [data-sponsor-mark] {
+    width: min(12rem, var(--ratio) * var(--unit));
+  }
+</style>

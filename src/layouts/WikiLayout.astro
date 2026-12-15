@@ -8,7 +8,7 @@ import Link from "@/components/ui/primitives/Link.astro";
 import TitleBlock from "@/components/ui/primitives/TitleBlock.astro";
 import Section from "@/components/ui/Section.astro";
 import WikiOutline from "@/components/ui/WikiOutline.astro";
-import { site } from "@/data/site";
+import { nav } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { wikiPath, wikiSectionPath } from "@/lib/wiki";
 
@@ -41,12 +41,12 @@ const titleBlock = [
   register="blueprint"
   title={data.title}
   trail={[
-    { name: "Wiki", path: site.urls.wiki },
+    { name: nav.wiki.label, path: nav.wiki.href },
     { name: data.title, path: wikiPath(entry.id) },
   ]}
 >
   <Hero>
-    <Fragment slot="eyebrow">Wiki</Fragment>
+    <Fragment slot="eyebrow">{nav.wiki.label}</Fragment>
     <Fragment slot="title">{data.title}</Fragment>
   </Hero>
 

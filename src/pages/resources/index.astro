@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import Hero from "@/components/ui/Hero.astro";
 import Section from "@/components/ui/Section.astro";
 import { WIKI_SECTIONS } from "@/content.config";
-import { site } from "@/data/site";
+import { nav } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { cn } from "@/lib/cn";
 import { wikiPath, wikiSectionId } from "@/lib/wiki";
@@ -32,12 +32,12 @@ const metaLabel = "mr-2 spec-label text-muted md:sr-only";
 <BaseLayout
   description="Directions to our Chambersburg workspace, Onshape CAD setup for students, our donation wishlist, and the sponsor packet."
   register="blueprint"
-  title="Wiki"
-  trail={[{ name: "Wiki", path: site.urls.wiki }]}
+  title={nav.wiki.label}
+  trail={[{ name: nav.wiki.label, path: nav.wiki.href }]}
 >
   <Hero>
     <Fragment slot="eyebrow">Reference</Fragment>
-    <Fragment slot="title">Wiki</Fragment>
+    <Fragment slot="title">{nav.wiki.label}</Fragment>
 
     <p>
       Practical details for students, families, and supporters: how to find us, how to set up your

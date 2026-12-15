@@ -1,11 +1,3 @@
-export interface GenericFormRequest {
-  email: string;
-  form: string;
-  message: string;
-  name: string;
-  turnstileToken: string;
-}
-
 export interface APIResponse {
   error?: unknown;
   message?: string;

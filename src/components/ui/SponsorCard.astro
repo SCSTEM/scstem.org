@@ -7,18 +7,8 @@ import Badge from "@/components/ui/primitives/Badge.astro";
 import Card from "@/components/ui/primitives/Card.astro";
 import CardFooter from "@/components/ui/primitives/CardFooter.astro";
 import Icon from "@/components/ui/primitives/Icon.astro";
+import { sponsorship } from "@/data/sponsorship";
 import { cn } from "@/lib/cn";
-
-type Level = CollectionEntry<"sponsors">["data"]["level"];
-
-const tones = {
-  Platinum: "platinum",
-  Gold: "gold",
-  Silver: "silver",
-  Bronze: "bronze",
-  // Friend sits outside the metals and has no tier color; `muted` is the neutral chip.
-  Friend: "muted",
-} as const satisfies Record<Level, string>;
 
 interface Props {
   sponsor: CollectionEntry<"sponsors">;
@@ -77,7 +67,7 @@ const { name, level, logo, url, sub, since } = sponsor.data;
     </div>
 
     <div class="flex items-center gap-3">
-      <Badge tone={tones[level]}>{level}</Badge>
+      <Badge tone={sponsorship.tones[level]}>{level}</Badge>
       {url !== undefined && (
         /* The stretched anchor keeps the whole card clickable while the link keeps one short
            accessible name. */

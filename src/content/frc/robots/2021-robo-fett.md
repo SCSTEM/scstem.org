@@ -4,6 +4,7 @@ yearLabel: 2020-2021
 name: Robo Fett
 game: Infinite Recharge
 gameLogo: ../../../assets/frc/games/2020-infinite-recharge.webp
+gameLogoOnLight: true
 image: ../../../assets/frc/robots/2021.webp
 imageAlt: "Robo Fett in the workshop with a clear green panel etched with the Biohazard logo over its wiring, green intake wheels, and gray tires"
 events:

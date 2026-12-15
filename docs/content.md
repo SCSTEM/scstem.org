@@ -30,7 +30,9 @@ since: 2026
 ```
 
 That is the whole file - no body text. Levels are `Platinum`, `Gold`, `Silver`, `Bronze`, and
-`Friend`, and the sponsors page groups by them automatically.
+`Friend`, and the sponsors page groups by them automatically. Active Silver, Gold, and Platinum
+sponsors also appear in the footer of every page. The annual contribution for each level and the
+fiscal year live in `src/data/sponsorship.ts`; change them there when the sponsor packet changes.
 
 Optional fields: `sub` for a qualifier shown under the name ("Chambersburg VFW Post 1599"),
 `notes` for a reminder to yourself (never displayed).
@@ -43,7 +45,7 @@ Optional fields: `sub` for a qualifier shown under the name ("Chambersburg VFW P
 active: false
 ```
 
-They drop off the sponsors page and the homepage strip, and the record stays in git - which is how
+They drop off the sponsors page, the homepage strip, and the footer, and the record stays in git - which is how
 we can still say who supported us in 2022.
 
 ## Add or update an FAQ answer
@@ -192,6 +194,10 @@ honors such as Dean's List never go in, since the count is the team's. The
 award and season counts on the home and FRC pages are read from these files, so adding a season
 updates them. Never put a student's name in an award line.
 
+`gameLogo` is the season logo _FIRST_ published, and `game` its alt text. Set `gameLogoOnLight: true`
+when the logo's wordmark or ink disappears on the site's dark finish; it then sits on a white
+ground there. Each season's entry is linkable as `/programs/frc/robots#season-<year>`.
+
 `result` is the season's best finish in one plain sentence. Check results against
 [The Blue Alliance](https://www.thebluealliance.com/team/4050) before publishing.
 
@@ -263,14 +269,16 @@ pnpm dlx sharp-cli@6.0.0 -i camera.jpg -o src/assets/<domain>/<name>.webp \
 Nothing enforces this; an unconverted master shows up as a slow build and a large diff.
 Logos stay SVG or PNG (see "Add a sponsor").
 
-## Add a wiki page
+## Add a Resources page
 
-`src/content/wiki/<slug>.md` becomes `/wiki/<slug>`, listed on `/wiki` under its section:
+`src/content/wiki/<slug>.md` becomes `/resources/<slug>`, listed on `/resources` under its section.
+Resources is public reference for students, families, and supporters; volunteer onboarding,
+clearances, and paperwork stay internal and never go here.
 
 ```md
 ---
 title: Directions to the workspace
-description: Shown in search results and on the wiki index. 50-160 characters.
+description: Shown in search results and on the Resources index. 50-160 characters.
 section: Workspace
 updated: 2026-10-19
 revision: A
@@ -315,7 +323,7 @@ updating one does not update the other.
 | What                                                          | Where                           |
 | ------------------------------------------------------------- | ------------------------------- |
 | Sponsors, events, FAQ, seasons, alumni, outreach, team photos | `src/content/`                  |
-| Wiki articles                                                 | `src/content/wiki/`             |
+| Resources articles                                            | `src/content/wiki/`             |
 | Images those files point at                                   | `src/assets/`                   |
 | Org facts, external URLs, calendar and analytics IDs          | `src/data/site.ts`              |
 | Page structure and copy that is not content                   | `src/pages/`, `src/components/` |

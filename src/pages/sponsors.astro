@@ -8,12 +8,15 @@ import FeatureGrid from "@/components/ui/FeatureGrid.astro";
 import FirstMark from "@/components/ui/FirstMark.astro";
 import Hero from "@/components/ui/Hero.astro";
 import HeroImage from "@/components/ui/HeroImage.astro";
+import Badge from "@/components/ui/primitives/Badge.astro";
 import Button from "@/components/ui/primitives/Button.astro";
+import Link from "@/components/ui/primitives/Link.astro";
 import Section from "@/components/ui/Section.astro";
 import SponsorTier from "@/components/ui/SponsorTier.astro";
 import { ALUMNI_FIELDS, SPONSOR_LEVELS } from "@/content.config";
 import { ogCards } from "@/data/ogCards";
 import { nav, site } from "@/data/site";
+import { sponsorship } from "@/data/sponsorship";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 const sponsors = await getCollection("sponsors");
@@ -41,9 +44,9 @@ const alumniFields = listFormat.format(
 ---
 
 <BaseLayout
-  description="Help students learn through robotics at South Central STEM Collective. Meet our sponsors and explore support for tools, workspace, and competition."
+  description="Sponsor youth robotics in Chambersburg, PA. See our annual sponsorship levels and recognition, and meet the businesses that keep our students building."
   og={ogCards.sponsors}
-  title="Sponsors"
+  title="Robotics Sponsorship Opportunities"
   trail={[{ name: nav.sponsors.label, path: nav.sponsors.href }]}
 >
   <Hero>
@@ -90,7 +93,61 @@ const alumniFields = listFormat.format(
     </p>
   </Section>
 
-  <Section atmosphere="bubble" index={2}>
+  <Section atmosphere="bubble" id="sponsorship" index={2}>
+    <Fragment slot="title">Sponsorship levels</Fragment>
+    <Fragment slot="intro">
+      Levels are annual and follow our {sponsorship.fiscalYear} fiscal year. Donated equipment,
+      materials, and services count toward a level.
+    </Fragment>
+
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <table class="w-full border border-border">
+        <caption class="sr-only">Annual contribution for each sponsorship level</caption>
+        <thead>
+          <tr>
+            <th class="px-4 py-3 text-left spec-label text-muted" scope="col">
+              Level
+            </th>
+            <th
+              class="border-l border-border px-4 py-3 text-right spec-label text-muted"
+              scope="col"
+            >
+              Annual contribution
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {SPONSOR_LEVELS.map((level) => (
+            <tr class="border-t border-border">
+              <th class="px-4 py-3 text-left font-normal" scope="row">
+                <Badge tone={sponsorship.tones[level]}>{level}</Badge>
+              </th>
+              <td class="border-l border-border px-4 py-3 text-right font-mono text-body">
+                {sponsorship.contributions[level]}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div class="prose-copy">
+        <h3>How we thank sponsors</h3>
+        <ul>
+          <li>Every active sponsor is thanked on this page and on our homepage.</li>
+          <li>
+            {listFormat.format(sponsorship.footerLevels)} sponsors also appear in the footer of
+            every page on our site.
+          </li>
+        </ul>
+        <p>
+          Our <Link href={site.urls.sponsorPacket}>sponsor packet</Link> has the full details for
+          each level.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section atmosphere="bubble" index={3}>
     <Fragment slot="title">Meet our sponsors</Fragment>
     <Fragment slot="intro">
       Thank you to the businesses and individuals who help our students learn by doing.
@@ -117,16 +174,16 @@ const alumniFields = listFormat.format(
     </Section>
   )}
 
-  <Section id="sponsorship">
+  <Section>
     <CtaBanner>
       <Fragment slot="title">Build the next season with us</Fragment>
-      Our sponsorship packet explains the levels and recognition details so you can consider how
-      your business would like to contribute. Get in touch with any questions.
+      Read the sponsorship packet to see how your business can contribute, or get in touch with any
+      questions.
       <Button href={site.urls.sponsorPacket} size="lg" slot="actions">
-        View sponsorship packet
+        Read the packet
       </Button>
       <Button href={nav.contact.href} size="lg" slot="actions" variant="secondary">
-        Ask about sponsorship
+        Ask a question
       </Button>
     </CtaBanner>
   </Section>

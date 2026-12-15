@@ -20,6 +20,7 @@ export const validateTurnstile = async (
   secretKey: string,
   response: string,
   ip: string | null,
+  signal: AbortSignal,
 ): Promise<TurnstileResponse> => {
   const formData = new FormData();
   formData.append("secret", secretKey);
@@ -30,6 +31,6 @@ export const validateTurnstile = async (
   }
 
   const url = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-  const result = await fetch(url, { body: formData, method: "POST" });
+  const result = await fetch(url, { body: formData, method: "POST", signal });
   return result.json<TurnstileResponse>();
 };

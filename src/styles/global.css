@@ -24,6 +24,7 @@
   --color-ink: var(--sc2-ink);
   --color-logo: var(--sc2-logo);
   --color-print: var(--sc2-print);
+  --color-paper: var(--sc2-paper);
   --color-foreground: var(--sc2-foreground);
   --color-body: var(--sc2-body);
   --color-muted: var(--sc2-muted);
@@ -94,8 +95,10 @@
 }
 
 @layer base {
+  /* Anchor targets clear the 64px sticky header with a 16px gap. */
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -210,7 +213,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -522,13 +525,10 @@
   isolation: isolate;
 
   /* The swipe is an absolutely positioned pseudo-element, which collapses on an inline that
-     breaks across lines, so a swiped phrase never wraps. A link needs to be a box for its
-     underline. */
-  white-space: nowrap;
-
-  &:is(a) {
-    display: inline-block;
-  }
+     breaks across lines, so a swiped phrase is one box. It wraps inside that box only when the
+     phrase is wider than its column, and the bar then covers the whole box. */
+  display: inline-block;
+  max-inline-size: 100%;
 
   &::before {
     content: "";

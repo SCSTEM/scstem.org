@@ -3,6 +3,7 @@ year: 2016
 name: "Dialga, The Steel Dragon"
 game: FIRST Stronghold
 gameLogo: ../../../assets/frc/games/2016-first-stronghold.webp
+gameLogoOnLight: true
 events:
   - "Greater Pittsburgh Regional — Ranked 14th of 52 · Finalist, second pick"
   - "Smoky Mountains Regional — Ranked 13th of 50 · Quarterfinalist, alliance captain"
