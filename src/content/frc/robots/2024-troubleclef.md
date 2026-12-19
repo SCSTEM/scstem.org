@@ -3,9 +3,7 @@ year: 2024
 name: Troubleclef
 game: Crescendo
 gameLogo: ../../../assets/frc/games/2024-crescendo.webp
-image: ../../../assets/frc/robots/2024.webp
-imageAlt: "Troubleclef on the competition field, a black ramp-shaped frame with green trim on a blue bumper marked 4050, between other teams' robots"
-logo: ../../../assets/frc/robots/2024-logo.webp
+gameLogoOnLight: true
 events:
   - "Greater Pittsburgh Regional — Ranked 40th of 50"
   - "Buckeye Regional — Ranked 15th of 53"
@@ -13,6 +11,10 @@ events:
 result: "4th place at Battle O' Baltimore (off-season), as alliance captain"
 awards:
   - "Imagery Award, Buckeye Regional"
+image: ../../../assets/frc/robots/2024.webp
+imageAlt: "Troubleclef on the competition field beside the stage, a black ramp-shaped frame with green trim on red 4050 bumpers"
+cutout: ../../../assets/frc/robots/2024-cutout.webp
+cutoutAlt: "Troubleclef, a black ramp-shaped frame with green trim on red 4050 bumpers"
 ---
 
 Robots shot foam rings called notes into a speaker and an amp, then climbed chains on a stage.

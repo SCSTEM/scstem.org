@@ -38,9 +38,12 @@ const team = `${programs.frc.teamName}, ${programs.frc.shortName} Team ${String(
 
 const rendered = await Promise.all(
   seasons.map(async (entry) => {
-    const { image, imageAlt } = entry.data;
+    const { image, imageAlt, cutout, cutoutAlt } = entry.data;
     if (image !== undefined && imageAlt === undefined) {
       throw new Error(`frcRobots: ${entry.id} has an \`image\` but no \`imageAlt\`.`);
+    }
+    if (cutout !== undefined && cutoutAlt === undefined) {
+      throw new Error(`frcRobots: ${entry.id} has a \`cutout\` but no \`cutoutAlt\`.`);
     }
     const { Content } = await render(entry);
     const label = entry.data.yearLabel ?? String(entry.data.year);
@@ -50,7 +53,12 @@ const rendered = await Promise.all(
       hasBody: (entry.body ?? "").trim() !== "",
       label,
       heading: entry.data.name ?? label,
-      photo: image === undefined || imageAlt === undefined ? undefined : { image, imageAlt },
+      photo:
+        cutout !== undefined && cutoutAlt !== undefined
+          ? { image: cutout, imageAlt: cutoutAlt, cutout: true }
+          : image !== undefined && imageAlt !== undefined
+            ? { image, imageAlt, cutout: false }
+            : undefined,
     };
   }),
 );
@@ -103,11 +111,14 @@ const rendered = await Promise.all(
           ))}
         </ol>
       </details>
-      <div class="hidden md:block">
-        <p aria-hidden="true" class="spec-label text-muted">
+      <div class="hidden md:block lg:flex lg:items-baseline lg:gap-12">
+        <p aria-hidden="true" class="shrink-0 spec-label text-muted">
           Jump to season
         </p>
-        <ol class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+        <ol
+          class="mt-3 grid grid-cols-[repeat(var(--index-columns),max-content)] gap-x-5 gap-y-2 lg:mt-0 lg:flex lg:flex-1 lg:justify-between lg:gap-x-3"
+          style={`--index-columns: ${String(Math.ceil(seasonIndex.length / 2))}`}
+        >
           {seasonIndex.map(({ id, label }) => (
             <li>
               <a class="ui-link font-mono text-small tabular-nums" href={`#${id}`}>
@@ -136,7 +147,7 @@ const rendered = await Promise.all(
                 class:list={[
                   heading === label
                     ? "font-mono text-h1 leading-none font-semibold text-primary-bright tabular-nums"
-                    : "mt-3 text-h2 text-balance",
+                    : "mt-2 text-h3 text-balance",
                 ]}
               >
                 {heading}
@@ -166,11 +177,11 @@ const rendered = await Promise.all(
             {photo !== undefined && (
               <div class="mb-6">
                 <RobotFigure
+                  cutout={photo.cutout}
                   caption={heading === label ? label : `${heading}, ${label}`}
                   image={photo.image}
                   imageAlt={photo.imageAlt}
                   loading={index === 0 ? "eager" : "lazy"}
-                  logo={data.logo}
                   span="half"
                 />
               </div>

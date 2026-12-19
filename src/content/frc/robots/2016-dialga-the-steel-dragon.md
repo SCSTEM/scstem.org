@@ -11,6 +11,10 @@ result: "Finalist at the Greater Pittsburgh Regional"
 awards:
   - "Regional Finalist, Greater Pittsburgh Regional"
   - "Quality Award, Greater Pittsburgh Regional"
+image: ../../../assets/frc/robots/2016.webp
+imageAlt: "Dialga, The Steel Dragon on the competition field, a low black chassis on purple 4050 bumpers with an arm curving up over the front"
+cutout: ../../../assets/frc/robots/2016-cutout.webp
+cutoutAlt: "Dialga, The Steel Dragon, a low black chassis on purple 4050 bumpers, with an arm curving up over the front"
 ---
 
 Robots crossed defenses such as a portcullis, moat, and drawbridge, shot boulders into the opposing castle tower, and scaled it to finish.

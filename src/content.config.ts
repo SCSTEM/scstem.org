@@ -68,7 +68,7 @@ const faq = defineCollection({
 
 /**
  * One entry per season, robot or not. A season with no known robot omits `name` and `image`; an
- * `image` without `imageAlt` fails the build.
+ * `image` without `imageAlt`, or a `cutout` without `cutoutAlt`, fails the build.
  */
 const frcRobots = defineCollection({
   loader: glob({ base: "src/content/frc/robots", pattern: "**/*.md" }),
@@ -87,7 +87,9 @@ const frcRobots = defineCollection({
       gameLogoOnLight: z.boolean().optional(),
       image: image().optional(),
       imageAlt: z.string().optional(),
-      logo: image().optional(),
+      /** The robot alone on a transparent ground; shown in place of `image`. */
+      cutout: image().optional(),
+      cutoutAlt: z.string().optional(),
       /**
        * In the order played, each as "Event — finish" where the finish is known ("Buckeye Regional —
        * Ranked 15th of 53 · Quarterfinalist, first pick"); an event starting with "FIRST

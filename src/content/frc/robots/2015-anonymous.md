@@ -11,6 +11,10 @@ events:
 result: "Won the Chesapeake Regional"
 awards:
   - "Regional Winner, Chesapeake Regional"
+image: ../../../assets/frc/robots/2015.webp
+imageAlt: "Anonymous on the competition field, a tall triangular aluminum lift with two 4050 number cards, in front of the driver station"
+cutout: ../../../assets/frc/robots/2015-cutout.webp
+cutoutAlt: "Anonymous, a tall triangular aluminum lift on an open chassis with mecanum wheels, a forward fork for lifting totes, and two 4050 number cards"
 ---
 
 Robots stacked totes and topped the stacks with recycling containers, and alliances could not interfere with each other.

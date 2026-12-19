@@ -164,7 +164,8 @@ worth revisiting.
 
 Every Biohazard season gets one file, robot or not: `src/content/frc/robots/<year>-<name>.md`, or
 `<year>.md` when the robot has no name. Photos go in `src/assets/frc/robots/`, named
-`<year>.webp` for the season's main photo, `<year>-logo.webp` for its logo, and
+`<year>.webp` for the season's main photo, `<year>-cutout.webp` for the robot cut out on a
+transparent ground, and
 `<year>-<short-slug>.webp` for any extra (`2021-pits.webp`). Encoding is in "Add a photograph".
 
 ```md
@@ -174,6 +175,8 @@ name: Example
 game: Example Game
 image: ../../../assets/frc/robots/2026.webp
 imageAlt: Example on the competition field
+cutout: ../../../assets/frc/robots/2026-cutout.webp
+cutoutAlt: Example, a black frame on red 4050 bumpers
 events:
   - Greater Pittsburgh Regional
   - Battle O' Baltimore (off-season)
@@ -186,7 +189,8 @@ A paragraph or two about the robot: what it does, what makes it unusual, how the
 ```
 
 Only `year` is required. A season without a photo shows as a compact row on the season-history
-page; supplying `image` without `imageAlt` fails the build.
+page; supplying `image` without `imageAlt`, or `cutout` without `cutoutAlt`, fails the build. A
+`cutout` shows in place of `image`; its alt describes the robot alone, since it has no setting.
 
 `awards` is one line per award per event, as _FIRST_ names it - the same award at two events is two
 lines. Regional winner and finalist titles count; the participation award and individual student
